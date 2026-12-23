@@ -6,40 +6,23 @@ const DIBUJOS = [
     categoria: 'animales',
     emoji: '🐱',
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
-  <rect width="800" height="800" fill="white"/>
-  <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="400" cy="470" rx="185" ry="170"/>
-    <circle cx="400" cy="290" r="150"/>
-    <polygon points="270,200 230,70 360,160"/>
-    <polygon points="530,200 570,70 440,160"/>
-    <polygon points="285,195 262,105 355,170" fill="white"/>
-    <polygon points="515,195 538,105 445,170" fill="white"/>
-    <ellipse cx="350" cy="285" rx="18" ry="22" fill="white"/>
-    <ellipse cx="450" cy="285" rx="18" ry="22" fill="white"/>
-    <circle cx="355" cy="292" r="8" fill="#2f2f2f" stroke="none"/>
-    <circle cx="455" cy="292" r="8" fill="#2f2f2f" stroke="none"/>
-    <circle cx="358" cy="288" r="3" fill="white" stroke="none"/>
-    <circle cx="458" cy="288" r="3" fill="white" stroke="none"/>
-    <path d="M385 330 L400 345 L415 330 Z" fill="white"/>
-    <path d="M400 345 L400 368"/>
-    <path d="M400 368 Q380 390 360 378"/>
-    <path d="M400 368 Q420 390 440 378"/>
-    <line x1="260" y1="320" x2="150" y2="300"/>
-    <line x1="260" y1="345" x2="145" y2="345"/>
-    <line x1="260" y1="370" x2="150" y2="390"/>
-    <line x1="540" y1="320" x2="650" y2="300"/>
-    <line x1="540" y1="345" x2="655" y2="345"/>
-    <line x1="540" y1="370" x2="650" y2="390"/>
-    <ellipse cx="400" cy="500" rx="100" ry="90" fill="white"/>
-    <path d="M250 610 Q200 660 150 640 Q130 700 200 720 Q280 730 320 680"/>
-    <path d="M550 610 Q600 660 650 640 Q670 700 600 720 Q520 730 480 680"/>
-    <path d="M585 470 Q700 430 720 520 Q730 590 660 620" fill="none"/>
-    <path d="M660 620 Q640 640 660 650 Q700 630 710 580" fill="none"/>
-  </g>
-  <g fill="none" stroke="#2f2f2f" stroke-width="3" stroke-linecap="round">
-    <path d="M120 150c20-30 40-30 60 0 20-30 40-30 60 0" />
-    <circle cx="680" cy="180" r="18"/><circle cx="700" cy="160" r="10"/><circle cx="655" cy="165" r="8"/>
-  </g>
+<rect width="800" height="800" fill="white"/>
+<g fill="white" stroke="#2f2f2f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 690 Q400 660 770 690 L770 770 L30 770 Z"/>
+<path d="M520 640 C700 660 720 470 640 420 C600 400 575 440 610 465 C660 510 640 600 525 575 Z"/>
+<path d="M270 680 C230 520 290 400 400 400 C510 400 570 520 530 680 Z"/>
+<ellipse cx="400" cy="540" rx="70" ry="100"/>
+<ellipse cx="340" cy="680" rx="55" ry="32"/>
+<ellipse cx="460" cy="680" rx="55" ry="32"/>
+<path d="M260 250 L245 80 L360 165 Q400 155 440 165 L555 80 L540 250 C590 360 510 440 400 440 C290 440 210 360 260 250 Z"/>
+<path d="M270 180 L265 122 L318 162 Z"/>
+<path d="M530 180 L535 122 L482 162 Z"/>
+<circle cx="340" cy="285" r="17" fill="#2f2f2f"/><circle cx="346" cy="279" r="6" stroke="none"/>
+<circle cx="460" cy="285" r="17" fill="#2f2f2f"/><circle cx="466" cy="279" r="6" stroke="none"/>
+<path d="M378 330 L422 330 L400 355 Z"/>
+<path d="M400 355 Q385 395 350 375 M400 355 Q415 395 450 375"/>
+<path d="M270 335 L170 315 M270 370 L170 385 M530 335 L630 315 M530 370 L630 385"/>
+</g>
 </svg>`
   },
   {
@@ -80,89 +63,57 @@ const DIBUJOS = [
 </svg>`
   },
   {
-    id: 'capibara',
-    nombre: 'Capibara tranquilo',
-    categoria: 'animales',
-    emoji: '🦫',
+    id: 'pudu',
+    nombre: 'Pudú del bosque',
+    categoria: 'maule',
+    emoji: '🦌',
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
-  <rect width="800" height="800" fill="white"/>
-  <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="400" cy="520" rx="260" ry="170"/>
-    <ellipse cx="400" cy="320" rx="170" ry="150"/>
-    <ellipse cx="260" cy="250" rx="38" ry="42"/>
-    <ellipse cx="540" cy="250" rx="38" ry="42"/>
-    <ellipse cx="265" cy="255" rx="22" ry="24"/>
-    <ellipse cx="535" cy="255" rx="22" ry="24"/>
-    <path d="M230 390 Q400 470 570 390 Q560 470 400 500 Q240 470 230 390 Z"/>
-    <ellipse cx="340" cy="330" rx="16" ry="18" fill="white"/>
-    <ellipse cx="460" cy="330" rx="16" ry="18" fill="white"/>
-    <circle cx="344" cy="336" r="7" fill="#2f2f2f" stroke="none"/>
-    <circle cx="464" cy="336" r="7" fill="#2f2f2f" stroke="none"/>
-    <circle cx="347" cy="332" r="2.5" fill="white" stroke="none"/>
-    <circle cx="467" cy="332" r="2.5" fill="white" stroke="none"/>
-    <ellipse cx="400" cy="385" rx="55" ry="35"/>
-    <circle cx="382" cy="382" r="7" fill="#2f2f2f" stroke="none"/>
-    <circle cx="418" cy="382" r="7" fill="#2f2f2f" stroke="none"/>
-    <path d="M370 420 Q400 445 430 420" fill="none"/>
-    <ellipse cx="250" cy="640" rx="55" ry="45"/>
-    <ellipse cx="400" cy="660" rx="60" ry="45"/>
-    <ellipse cx="550" cy="640" rx="55" ry="45"/>
-    <line x1="225" y1="660" x2="225" y2="685"/>
-    <line x1="250" y1="665" x2="250" y2="690"/>
-    <line x1="275" y1="660" x2="275" y2="685"/>
-    <line x1="375" y1="680" x2="375" y2="705"/>
-    <line x1="400" y1="685" x2="400" y2="710"/>
-    <line x1="425" y1="680" x2="425" y2="705"/>
-    <line x1="525" y1="660" x2="525" y2="685"/>
-    <line x1="550" y1="665" x2="550" y2="690"/>
-    <line x1="575" y1="660" x2="575" y2="685"/>
-  </g>
-  <g fill="white" stroke="#2f2f2f" stroke-width="4">
-    <path d="M620 200 C620 160 660 140 690 165 C720 140 760 160 760 200 C760 250 690 290 690 290 C690 290 620 250 620 200 Z"/>
-  </g>
-  <g fill="none" stroke="#2f2f2f" stroke-width="3">
-    <path d="M80 680 L720 680"/>
-    <path d="M100 650 C140 620 160 640 200 620 C240 600 260 630 300 610" />
-  </g>
+<rect width="800" height="800" fill="white"/>
+<g fill="white" stroke="#2f2f2f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 690 Q400 660 770 690 L770 770 L30 770 Z"/>
+<path d="M275 560 L265 690 L320 690 L335 580 Z"/>
+<path d="M515 580 L530 690 L585 690 L575 540 Z"/>
+<ellipse cx="435" cy="500" rx="185" ry="125"/>
+<path d="M350 590 L345 700 L400 700 L405 615 Z"/>
+<path d="M460 615 L465 700 L520 700 L515 590 Z"/>
+<path d="M250 300 C160 250 100 190 130 150 C200 150 270 210 300 260 Z"/>
+<path d="M390 260 C420 200 500 150 560 160 C570 210 500 280 440 310 Z"/>
+<path d="M310 240 L300 150 Q335 165 340 235 Z"/>
+<path d="M360 235 L385 150 Q410 185 385 245 Z"/>
+<path d="M240 320 C250 210 440 210 450 320 C460 400 430 500 345 505 C260 500 230 400 240 320 Z"/>
+<ellipse cx="345" cy="440" rx="65" ry="48"/>
+<ellipse cx="345" cy="420" rx="28" ry="18"/>
+<path d="M345 440 L345 460 M320 470 Q345 490 370 470"/>
+<circle cx="295" cy="340" r="17" fill="#2f2f2f"/><circle cx="301" cy="334" r="6" stroke="none"/>
+<circle cx="395" cy="340" r="17" fill="#2f2f2f"/><circle cx="401" cy="334" r="6" stroke="none"/>
+<g transform="translate(60 620) rotate(-55)"><path d="M0 0 Q45 -55 100 0 Q45 55 0 0 Z"/><path d="M10 0 L75 0"/></g>
+<g transform="translate(660 330) rotate(-30)"><path d="M0 0 Q45 -55 100 0 Q45 55 0 0 Z"/><path d="M10 0 L75 0"/></g>
+<g transform="translate(670 350) rotate(35)"><path d="M0 0 Q45 -55 100 0 Q45 55 0 0 Z"/><path d="M10 0 L75 0"/></g>
+</g>
 </svg>`
   },
   {
     id: 'pez',
-    nombre: 'Pez del río',
+    nombre: 'Pejerrey del río',
     categoria: 'animales',
     emoji: '🐟',
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
-  <rect width="800" height="800" fill="white"/>
-  <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M170 400 C200 260 360 200 520 260 C600 300 640 350 660 400 C640 450 600 500 520 540 C360 600 200 540 170 400 Z"/>
-    <path d="M660 400 L760 300 L730 400 L760 500 Z"/>
-    <path d="M420 245 L480 130 L540 270" />
-    <path d="M420 555 L480 670 L540 530" />
-    <path d="M300 520 L270 620 L360 560" />
-    <circle cx="290" cy="365" r="40"/>
-    <circle cx="300" cy="365" r="20" fill="white"/>
-    <circle cx="306" cy="360" r="9" fill="#2f2f2f" stroke="none"/>
-    <circle cx="310" cy="355" r="3.5" fill="white" stroke="none"/>
-    <path d="M200 410 Q240 430 280 410" fill="none"/>
-    <path d="M400 320 Q430 400 400 480" fill="none"/>
-    <path d="M460 330 Q490 400 460 470" fill="none"/>
-    <path d="M520 345 Q545 400 520 455" fill="none"/>
-    <g stroke-width="3">
-      <path d="M560 360 L600 340 L590 380 Z"/>
-      <path d="M575 400 L620 390 L600 430 Z"/>
-    </g>
-  </g>
-  <g fill="none" stroke="#2f2f2f" stroke-width="3">
-    <path d="M60 150 Q100 130 140 150 Q180 170 220 150"/>
-    <path d="M60 180 Q100 160 140 180 Q180 200 220 180"/>
-    <path d="M580 650 Q620 630 660 650 Q700 670 740 650"/>
-    <path d="M580 680 Q620 660 660 680 Q700 700 740 680"/>
-    <circle cx="120" cy="640" r="18"/><circle cx="145" cy="665" r="12"/><circle cx="95" cy="670" r="9"/>
-    <circle cx="700" cy="170" r="15"/><circle cx="720" cy="150" r="10"/><circle cx="680" cy="145" r="7"/>
-  </g>
-  <g fill="white" stroke="#2f2f2f" stroke-width="3">
-    <path d="M90 560 C90 530 120 520 140 540 C160 520 190 530 190 560 C190 600 140 630 140 630 C140 630 90 600 90 560 Z"/>
-  </g>
+<rect width="800" height="800" fill="white"/>
+<g fill="white" stroke="#2f2f2f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M600 390 L740 270 Q710 390 740 510 Z"/>
+<path d="M300 300 Q370 180 450 300 Z"/>
+<path d="M380 470 Q430 580 500 460 Z"/>
+<path d="M80 390 C200 250 450 260 620 370 L620 410 C450 520 200 530 80 390 Z"/>
+<path d="M230 305 Q290 390 230 475"/>
+<path d="M270 385 Q440 355 615 385"/>
+<circle cx="165" cy="365" r="17" fill="#2f2f2f"/><circle cx="171" cy="359" r="6" stroke="none"/>
+<path d="M90 400 Q120 420 150 410"/>
+<circle cx="90" cy="250" r="25"/><circle cx="130" cy="170" r="35"/><circle cx="80" cy="90" r="18"/>
+<path d="M30 690 Q200 640 400 690 T770 680 L770 770 L30 770 Z"/>
+<path d="M620 685 C560 600 680 570 620 480 C700 540 620 600 670 685 Z"/>
+<ellipse cx="200" cy="710" rx="70" ry="30"/>
+<ellipse cx="330" cy="725" rx="45" ry="22"/>
+</g>
 </svg>`
   },
   {
@@ -359,44 +310,25 @@ const DIBUJOS = [
     categoria: 'fantasia',
     emoji: '🦄',
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
-  <rect width="800" height="800" fill="white"/>
-  <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M520 520 Q600 560 640 520 Q680 480 660 430 Q640 400 600 420" />
-    <ellipse cx="430" cy="500" rx="210" ry="150"/>
-    <path d="M280 420 Q240 340 260 260 Q280 200 340 180 Q400 170 440 200 Q470 230 460 290 Q465 340 500 362" />
-    <path d="M340 180 L370 70 L410 180" />
-    <path d="M355 160 L372 95 L395 165" fill="none" stroke-width="2"/>
-    <path d="M362 135 L378 90 L398 145" fill="none" stroke-width="2"/>
-    <path d="M440 210 Q500 180 540 210 Q560 250 530 290 Q490 320 450 300" />
-    <path d="M470 210 Q490 150 530 140 Q560 160 550 200" fill="none"/>
-    <path d="M490 220 Q520 170 560 175 Q580 200 560 235" fill="none"/>
-    <path d="M500 250 Q540 220 570 240 Q580 270 555 290" fill="none"/>
-    <ellipse cx="350" cy="270" rx="16" ry="20"/>
-    <circle cx="355" cy="276" r="7" fill="#2f2f2f" stroke="none"/>
-    <circle cx="358" cy="272" r="3" fill="white" stroke="none"/>
-    <path d="M310 315 Q330 335 355 320" fill="none"/>
-    <circle cx="320" cy="320" r="4" fill="#2f2f2f" stroke="none"/>
-    <circle cx="300" cy="335" r="4" fill="#2f2f2f" stroke="none"/>
-    <path d="M410 320 Q430 360 420 400 Q400 380 390 340" fill="none"/>
-    <path d="M300 620 L280 720 L320 720 L340 640" />
-    <path d="M380 640 L370 730 L410 730 L430 645" />
-    <path d="M500 640 L500 730 L540 730 L540 630" />
-    <path d="M560 610 L580 720 L620 720 L600 590" />
-    <path d="M270 720 Q295 740 320 720" fill="none"/>
-    <path d="M360 730 Q385 750 410 730" fill="none"/>
-    <path d="M490 730 Q515 750 540 730" fill="none"/>
-    <path d="M570 720 Q595 740 620 720" fill="none"/>
-    <path d="M255 250 Q225 270 210 310 Q200 350 220 380" fill="none"/>
-    <path d="M270 235 Q235 245 215 280 Q200 320 210 360" fill="none"/>
-  </g>
-  <g fill="white" stroke="#2f2f2f" stroke-width="3">
-    <path d="M620 150 L635 185 L675 188 L645 212 L655 250 L620 228 L585 250 L595 212 L565 188 L605 185 Z"/>
-    <path d="M120 180 L132 208 L162 210 L140 230 L146 260 L120 242 L94 260 L100 230 L78 210 L108 208 Z"/>
-    <path d="M700 350 L710 372 L735 374 L717 392 L722 417 L700 402 L678 417 L683 392 L665 374 L690 372 Z"/>
-    <circle cx="150" cy="500" r="6" fill="#2f2f2f" stroke="none"/>
-    <circle cx="700" cy="580" r="5" fill="#2f2f2f" stroke="none"/>
-    <circle cx="120" cy="650" r="4" fill="#2f2f2f" stroke="none"/>
-  </g>
+<rect width="800" height="800" fill="white"/>
+<g fill="white" stroke="#2f2f2f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 690 Q400 660 770 690 L770 770 L30 770 Z"/>
+<path d="M560 450 C700 360 770 480 700 560 C690 500 660 510 650 540 C680 600 620 640 570 610 C620 580 610 510 560 520 Z"/>
+<path d="M330 550 L320 700 L380 700 L395 580 Z"/>
+<path d="M520 580 L530 700 L590 700 L590 540 Z"/>
+<ellipse cx="450" cy="490" rx="165" ry="115"/>
+<path d="M390 580 L390 710 L450 710 L450 600 Z"/>
+<path d="M460 600 L460 710 L520 710 L520 580 Z"/>
+<path d="M330 190 C440 170 500 250 470 310 C540 330 530 420 470 430 C470 470 420 480 390 450 Z"/>
+<path d="M260 210 L250 60 L330 190 Z"/>
+<path d="M257 160 L292 130 M253 115 L272 98"/>
+<path d="M320 200 L370 130 Q395 190 360 235 Z"/>
+<path d="M250 190 C330 170 390 230 380 300 C380 380 420 420 440 500 L320 530 C300 440 300 400 270 380 C220 420 130 400 140 340 C150 290 210 290 210 230 Q220 195 250 190 Z"/>
+<circle cx="275" cy="265" r="17" fill="#2f2f2f"/><circle cx="281" cy="259" r="6" stroke="none"/>
+<circle cx="170" cy="350" r="6" fill="#2f2f2f"/>
+<path d="M160 380 Q195 395 220 375"/>
+<path d="M640 100 L660 145 L710 150 L672 182 L684 232 L640 205 L596 232 L608 182 L570 150 L620 145 Z"/>
+</g>
 </svg>`
   },
   {
