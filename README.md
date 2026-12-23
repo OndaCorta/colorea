@@ -4,7 +4,7 @@ Dibujos para colorear **gratis** para niñas, niños y familias, creados para la
 
 **Sin registro, sin publicidad, sin créditos ni marcas de agua.** Todo funciona dentro del navegador: las fotos no se suben a ningún servidor.
 
-**Sitio publicado:** `https://ondacorta.github.io/SalaInfantil-colorear/` *(ajusta la URL si usas otro nombre de repositorio o cuenta)*
+**Sitio publicado:** https://ondacorta.github.io/colorea/
 
 ---
 
@@ -84,7 +84,7 @@ Luego visita <http://localhost:8000>. También puedes abrir `index.html` directa
 
 1. Crea el repositorio (público) y sube todos los archivos a `main`.
 2. En GitHub: **Settings → Pages → Deploy from a branch → main / (root)**.
-3. Espera unos minutos. La URL será `https://<usuario>.github.io/<nombre-del-repo>/`.
+3. Espera unos minutos. En este proyecto la URL es `https://ondacorta.github.io/colorea/`.
 4. Si usas un dominio propio, agrégalo en **Settings → Pages → Custom domain** y actualiza el `Sitio publicado` de arriba.
 
 ---

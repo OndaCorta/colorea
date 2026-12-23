@@ -1,4 +1,4 @@
-﻿/* Dibujos para colorear - Sala Infantil Biblioteca Pública del Maule */
+/* Dibujos para colorear - Sala Infantil Biblioteca Pública del Maule */
 const DIBUJOS = [
   {
     id: 'gato',
@@ -249,10 +249,10 @@ const DIBUJOS = [
 ,
   {
     id: 'volcan',
-    nombre: 'Volc?n del Maule',
+    nombre: 'Volcán del Maule',
     categoria: 'maule',
-    emoji: '???',
-    svg: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+    emoji: '🏔️',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
   <rect width="800" height="800" fill="white"/>
   <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M120 620 L350 180 L470 340 L580 620 Z"/>
@@ -284,14 +284,14 @@ const DIBUJOS = [
     <path d="M450 700 Q470 680 490 700 Q510 720 530 700" fill="none" stroke-width="3"/>
     <path d="M200 740 Q220 720 240 740 Q260 760 280 740" fill="none" stroke-width="3"/>
   </g>
-</svg>
+</svg>`
   },
   {
     id: 'nino-leyendo',
     nombre: 'A leer',
     categoria: 'lectura',
-    emoji: '??',
-    svg: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+    emoji: '📖',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
   <rect width="800" height="800" fill="white"/>
   <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="400" cy="220" r="95"/>
@@ -319,14 +319,14 @@ const DIBUJOS = [
     <circle cx="680" cy="350" r="25" fill="none"/>
     <circle cx="680" cy="350" r="10" fill="none"/>
   </g>
-</svg>
+</svg>`
   },
   {
     id: 'libros',
     nombre: 'Pila de libros',
     categoria: 'lectura',
-    emoji: '??',
-    svg: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+    emoji: '📚',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
   <rect width="800" height="800" fill="white"/>
   <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <rect x="180" y="520" width="440" height="80" rx="8"/>
@@ -351,14 +351,14 @@ const DIBUJOS = [
     <path d="M100 700 Q140 680 180 700 Q220 720 260 700" fill="none" stroke-width="3"/>
     <path d="M540 700 Q580 680 620 700 Q660 720 700 700" fill="none" stroke-width="3"/>
   </g>
-</svg>
+</svg>`
   },
   {
     id: 'unicornio',
     nombre: 'Unicornio',
     categoria: 'fantasia',
-    emoji: '??',
-    svg: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+    emoji: '🦄',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
   <rect width="800" height="800" fill="white"/>
   <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M520 520 Q600 560 640 520 Q680 480 660 430 Q640 400 600 420" />
@@ -397,14 +397,14 @@ const DIBUJOS = [
     <circle cx="700" cy="580" r="5" fill="#2f2f2f" stroke="none"/>
     <circle cx="120" cy="650" r="4" fill="#2f2f2f" stroke="none"/>
   </g>
-</svg>
+</svg>`
   },
   {
     id: 'castillo',
     nombre: 'Castillo',
     categoria: 'fantasia',
-    emoji: '??',
-    svg: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+    emoji: '🏰',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
   <rect width="800" height="800" fill="white"/>
   <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <rect x="180" y="380" width="440" height="300" rx="4"/>
@@ -444,14 +444,14 @@ const DIBUJOS = [
     <circle cx="700" cy="120" r="5" fill="#2f2f2f" stroke="none"/>
     <circle cx="740" cy="160" r="4" fill="#2f2f2f" stroke="none"/>
   </g>
-</svg>
+</svg>`
   },
   {
     id: 'cohete',
     nombre: 'Cohete espacial',
     categoria: 'fantasia',
-    emoji: '??',
-    svg: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+    emoji: '🚀',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
   <rect width="800" height="800" fill="white"/>
   <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M400 100 Q500 200 510 380 L510 560 L290 560 L290 380 Q300 200 400 100 Z"/>
@@ -486,6 +486,6 @@ const DIBUJOS = [
     <circle cx="620" cy="400" r="8"/><circle cx="635" cy="415" r="5"/><circle cx="605" cy="418" r="4"/>
     <circle cx="180" cy="520" r="7"/><circle cx="195" cy="535" r="5"/>
   </g>
-</svg>
+</svg>`
   }
 ];
