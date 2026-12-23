@@ -1,0 +1,25 @@
+{
+  "name": "colorea",
+  "version": "1.0.0",
+  "description": "Dibujos para colorear gratis para niñas y niños - Biblioteca Pública del Maule",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "lint": "echo 'No linting configured for vanilla JS project'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OndaCorta/colorea.git"
+  },
+  "keywords": [
+    "coloring",
+    "kids",
+    "library",
+    "education"
+  ],
+  "author": "Biblioteca Pública del Maule",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
