@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#ffffff"/>
+  <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M160 380 L400 190 L640 380 Z"/>
+    <rect x="205" y="380" width="390" height="290"/>
+    <rect x="350" y="480" width="100" height="190"/>
+    <circle cx="430" cy="575" r="6" fill="#2f2f2f" stroke="none"/>
+    <rect x="240" y="430" width="85" height="85"/>
+    <line x1="282.5" y1="430" x2="282.5" y2="515" stroke-width="4"/>
+    <line x1="240" y1="472.5" x2="325" y2="472.5" stroke-width="4"/>
+    <rect x="475" y="430" width="85" height="85"/>
+    <line x1="517.5" y1="430" x2="517.5" y2="515" stroke-width="4"/>
+    <line x1="475" y1="472.5" x2="560" y2="472.5" stroke-width="4"/>
+    <rect x="380" y="240" width="40" height="70"/>
+    <path d="M60 670 Q400 635 740 670" fill="none"/>
+    <rect x="95" y="520" width="32" height="150"/>
+    <circle cx="111" cy="480" r="75"/>
+    <circle cx="700" cy="475" r="60"/>
+    <rect x="684" y="530" width="32" height="140"/>
+  </g>
+  <g fill="none" stroke="#2f2f2f" stroke-width="4" stroke-linecap="round">
+    <circle cx="660" cy="150" r="45"/>
+    <line x1="660" y1="80" x2="660" y2="95"/>
+    <line x1="660" y1="205" x2="660" y2="220"/>
+    <line x1="590" y1="150" x2="605" y2="150"/>
+    <line x1="715" y1="150" x2="730" y2="150"/>
+    <line x1="610" y1="100" x2="620" y2="110"/>
+    <line x1="700" y1="190" x2="710" y2="200"/>
+    <line x1="710" y1="100" x2="700" y2="110"/>
+    <line x1="620" y1="190" x2="610" y2="200"/>
+  </g>
+</svg>
