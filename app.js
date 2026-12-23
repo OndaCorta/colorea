@@ -26,7 +26,12 @@
   }
 
   function svgToDataUrl(svg) {
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    // Safari/iOS necesita ancho y alto explícitos para cargar SVG como imagen
+    const conTamano = svg.replace(/<svg\b([^>]*)>/i, (match, attrs) => {
+      if (/\bwidth\s*=/.test(attrs) && /\bheight\s*=/.test(attrs)) return match;
+      return '<svg' + attrs + ' width="800" height="800">';
+    });
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(conTamano);
   }
 
   function loadImage(src) {
@@ -247,10 +252,15 @@
     }
     dibujoActual = dibujo;
     $('#colorear-nombre-dibujo').textContent = 'Estás pintando: ' + dibujo.nombre + '. Toca una parte para rellenarla de color.';
-    await renderLineArt(dibujo.svg);
-    limpiarColor(false);
-    undoStack = [];
-    pushUndo();
+    try {
+      await renderLineArt(dibujo.svg);
+      limpiarColor(false);
+      undoStack = [];
+      pushUndo();
+    } catch (err) {
+      console.error('No se pudo preparar el dibujo:', err);
+      alert('No se pudo cargar este dibujo. Prueba con otro o recarga la página.');
+    }
   }
 
   function dibujarImagenCentrada(ctx, img, w, h) {
@@ -258,6 +268,7 @@
     ctx.fillRect(0, 0, w, h);
     const iw = img.naturalWidth || img.width;
     const ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
     const scale = Math.min(w / iw, h / ih);
     const dw = iw * scale;
     const dh = ih * scale;
@@ -332,16 +343,32 @@
     const lineImg = ctxLineas.getImageData(0, 0, w, h).data;
     const fill = hexToRgb(fillHex);
 
-    const startIdx = (startY * w + startX) * 4;
-    const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2];
+    function esLinea(idx) {
+      const lum = lineImg[idx] * 0.299 + lineImg[idx + 1] * 0.587 + lineImg[idx + 2] * 0.114;
+      return lineImg[idx + 3] > 60 && lum < 140;
+    }
 
+    // Si el toque cayó justo sobre una línea, buscar el área de al lado
+    let sx = startX, sy = startY;
+    if (esLinea((startY * w + startX) * 4)) {
+      let encontrado = false;
+      for (let radio = 3; radio <= 24 && !encontrado; radio += 3) {
+        for (let dy = -radio; dy <= radio && !encontrado; dy += 2) {
+          for (let dx = -radio; dx <= radio; dx += 2) {
+            const nx = startX + dx, ny = startY + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            if (!esLinea((ny * w + nx) * 4)) { sx = nx; sy = ny; encontrado = true; break; }
+          }
+        }
+      }
+    }
+
+    const startIdx = (sy * w + sx) * 4;
+    const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2];
     if (Math.abs(startR - fill.r) < 10 && Math.abs(startG - fill.g) < 10 && Math.abs(startB - fill.b) < 10) return;
-    const startLum = (lineImg[startIdx] * 0.299 + lineImg[startIdx + 1] * 0.587 + lineImg[startIdx + 2] * 0.114);
-    const startA = lineImg[startIdx + 3];
-    if (startA > 60 && startLum < 140) return;
 
     const visited = new Uint8Array(w * h);
-    const stack = [startX, startY];
+    const stack = [sx, sy];
     const tolerance = 40;
     const lineTol = 140;
 
@@ -927,6 +954,43 @@
       }
     }));
     renderGaleria();
+  }
+
+  // ---------- Compatibilidad con navegadores sin Pointer Events ----------
+  if (!window.PointerEvent) {
+    const punto = (e) => (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    canvasPintura.addEventListener('mousedown', (e) => pointerDown(e));
+    canvasPintura.addEventListener('mousemove', (e) => pointerMove(e));
+    window.addEventListener('mouseup', pointerUp);
+    canvasPintura.addEventListener('touchstart', (e) => {
+      const p = punto(e);
+      pointerDown({ clientX: p.clientX, clientY: p.clientY, button: 0 });
+    }, { passive: false });
+    canvasPintura.addEventListener('touchmove', (e) => {
+      const p = punto(e);
+      pointerMove({ clientX: p.clientX, clientY: p.clientY });
+    }, { passive: false });
+    window.addEventListener('touchend', pointerUp);
+    canvasLibre.addEventListener('mousedown', (e) => {
+      librePintando = true; libreUltimo = getPosLibre(e); trazoLibre(libreUltimo, null);
+    });
+    canvasLibre.addEventListener('mousemove', (e) => {
+      if (!librePintando) return;
+      const pos = getPosLibre(e); trazoLibre(pos, libreUltimo); libreUltimo = pos;
+    });
+    window.addEventListener('mouseup', finLibre);
+    canvasLibre.addEventListener('touchstart', (e) => {
+      const p = punto(e);
+      librePintando = true; libreUltimo = getPosLibre({ clientX: p.clientX, clientY: p.clientY });
+      trazoLibre(libreUltimo, null);
+    }, { passive: false });
+    canvasLibre.addEventListener('touchmove', (e) => {
+      if (!librePintando) return;
+      const p = punto(e);
+      const pos = getPosLibre({ clientX: p.clientX, clientY: p.clientY });
+      trazoLibre(pos, libreUltimo); libreUltimo = pos;
+    }, { passive: false });
+    window.addEventListener('touchend', finLibre);
   }
 
   // ---------- Init ----------

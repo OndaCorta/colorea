@@ -30,8 +30,6 @@ Dibujos para colorear **gratis** para niñas, niños y familias, creados para la
 | `dibujos.js` | Los 12 dibujos originales (SVG integrados). |
 | `estilos.css` | Colores, tipografía, diseño responsivo y estilos de impresión. |
 | `app.js` | Pintura (relleno, pincel, goma), generador de nombres, conversión de fotos, dibujo libre y carga del banco. |
-| `analytics.js` | Configuración de Vercel Web Analytics. |
-| `package.json` | Dependencias del proyecto (incluye `@vercel/analytics`). |
 | `favicon.svg` | Ícono del sitio. |
 
 No hay que compilar ni instalar nada. GitHub Pages publica los archivos tal como están.
@@ -53,7 +51,7 @@ Es la forma más fácil de ir sumando dibujos sin tocar el código del sitio:
 
    Categorías válidas: `animales`, `naturaleza`, `maule`, `lectura`, `fantasia`.
 3. Guarda y sube **los dos archivos** (`dibujos/...` y `catalogo.js`) a `main`. El dibujo aparece solo en la galería, se puede pintar en línea e imprimir.
-4. Si no ves el dibujo nuevo al recargar, presiona **Ctrl + F5** (o sube `index.html` cambiando `?v=6` por `?v=7` para renovar la caché del navegador).
+4. Si no ves el dibujo nuevo al recargar, presiona **Ctrl + F5** (o sube `index.html` aumentando el número de `?v=8` a `?v=9`, etc., para renovar la caché del navegador).
 
 Ya hay dos ejemplos listos en `dibujos/`: `estrella.svg` y `casita.svg`.
 
@@ -111,20 +109,20 @@ GitHub Pages ya publica este sitio **gratis** en `https://ondacorta.github.io/co
    - Vercel activa el certificado HTTPS automáticamente.
 4. **Importante:** no pongas el mismo dominio personalizado en GitHub Pages y en Vercel a la vez; elige solo uno.
 
-### Vercel Web Analytics
+### Activar estadísticas de visitas (Vercel Web Analytics)
 
-El proyecto incluye **Vercel Web Analytics** configurado (paquete `@vercel/analytics` v1.4.1). Para que funcione:
+1. En el panel de Vercel, abre tu proyecto → **Analytics** → **Enable**.
+2. Vercel te mostrará un `<script>` con una ruta única (`/_vercel/insights/.../script.js`). Pégalo en `index.html` justo antes de `</body>`, donde dice el comentario «Estadísticas (opcional)».
+3. Sube `index.html` a `main` (o haz **Redeploy** en Vercel). **Importante:** activar Analytics y recién después volver a desplegar; si se hace al revés, el script da 404.
+4. En unos minutos (puede demorar hasta 1 hora) verás visitantes, vistas de página, país y dispositivo en **Analytics**. En el plan gratuito (Hobby) incluye hasta 50.000 eventos al mes y **no usa cookies**.
 
-1. **Si publicas en Vercel:** ve a tu proyecto → **Analytics** → **Enable Web Analytics**. Los datos aparecerán automáticamente después del despliegue.
-2. **Si publicas en GitHub Pages:** el script de analytics está incluido pero solo registrará visitas si el dominio está configurado en tu cuenta de Vercel. Para mejor rendimiento, puedes comentar o eliminar `<script type="module" src="analytics.js"></script>` del `index.html` si no usas Vercel.
-
-El archivo `analytics.js` carga el script desde el CDN de jsDelivr, así que funciona sin necesidad de instalar dependencias en producción.
+Los eventos personalizados (por ejemplo, cuántas veces se pinta cada dibujo) requieren plan Pro; si te interesa, se pueden agregar después.
 
 ---
 
 ## Privacidad y accesibilidad
 
-- **Sin cuentas, sin cookies de seguimiento, sin analytics.** Ninguna foto sale del dispositivo.
+- **Sin cuentas, sin cookies de seguimiento.** Ninguna foto sale del dispositivo. Si activas Vercel Web Analytics, solo se cuentan visitas de forma anónima y sin cookies.
 - Se puede usar con teclado (pestañas con flechas, foco visible) y con pantalla táctil en tabletas o celulares.
 - Botones y letras grandes, pensados para manos pequeñas.
 - Respeta `prefers-reduced-motion` y tiene estilos específicos para imprimir en papel.
