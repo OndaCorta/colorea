@@ -1,0 +1,341 @@
+﻿<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Colorea en la Biblio · Sala Infantil · Biblioteca Pública del Maule</title>
+  <meta name="description" content="Dibujos para colorear gratis para niñas y niños. Elige un dibujo, pinta en línea, crea tu nombre para colorear o convierte una foto en dibujo. Sala Infantil de la Biblioteca Pública del Maule.">
+  <meta name="theme-color" content="#fff8ef">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="wrap cabecera-inner">
+      <div class="marca" aria-label="Sala Infantil, Biblioteca Pública del Maule">
+        <span class="marca-sello" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#FFF3D6" stroke="#F2A93B" stroke-width="2.5"/>
+            <path d="M18 40c4-2 8-2 14 0 6-2 10-2 14 0" stroke="#8B5A2B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M32 18v22" stroke="#8B5A2B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18 22c4-2 8-2 14 0 6-2 10-2 14 0v18c-4-2-8-2-14 0-6-2-10-2-14 0V22Z" fill="#fff" stroke="#8B5A2B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22 28h6M22 32h5M36 28h6M37 32h5" stroke="#D9C7A7" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="46" cy="18" r="5" fill="#FF8FB1"/>
+            <path d="M44.2 18.2l1.2 1.2 2.6-2.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="marca-texto">
+          <span class="marca-kicker">Biblioteca Pública del Maule · Sala Infantil</span>
+          <span class="marca-nombre">Colorea en la Biblio</span>
+        </span>
+      </div>
+      <p class="cabecera-lema">Dibujos gratis para imaginar, pintar y crear</p>
+    </div>
+  </header>
+
+  <nav class="navegacion" aria-label="Secciones">
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="Qué quieres hacer">
+        <button class="tab activo" role="tab" aria-selected="true" aria-controls="panel-galeria" id="tab-galeria" data-tab="galeria">
+          <span class="tab-icono" aria-hidden="true">🖼️</span><span class="tab-texto">Galería</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-colorear" id="tab-colorear" data-tab="colorear" tabindex="-1">
+          <span class="tab-icono" aria-hidden="true">🎨</span><span class="tab-texto">Colorear</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-nombre" id="tab-nombre" data-tab="nombre" tabindex="-1">
+          <span class="tab-icono" aria-hidden="true">✨</span><span class="tab-texto">Mi nombre</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-foto" id="tab-foto" data-tab="foto" tabindex="-1">
+          <span class="tab-icono" aria-hidden="true">📷</span><span class="tab-texto">Mi foto</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-libre" id="tab-libre" data-tab="libre" tabindex="-1">
+          <span class="tab-icono" aria-hidden="true">✏️</span><span class="tab-texto">Dibujo libre</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="contenido" class="principal">
+    <div class="wrap">
+
+      <!-- GALERÍA -->
+      <section class="panel activo" role="tabpanel" id="panel-galeria" aria-labelledby="tab-galeria" data-panel="galeria">
+        <div class="panel-intro">
+          <p class="etiqueta">Elige un dibujo</p>
+          <h1>Dibujos para <span class="acento">colorear</span></h1>
+          <p class="panel-bajada">Escoge un dibujo, coloréalo en la pantalla o imprímelo para pintar en casa. Todo es gratis.</p>
+        </div>
+
+        <div class="filtros" aria-label="Filtrar por categoría">
+          <button class="filtro activo" data-filtro="todos">Todos</button>
+          <button class="filtro" data-filtro="animales">🐾 Animales</button>
+          <button class="filtro" data-filtro="naturaleza">🌿 Naturaleza</button>
+          <button class="filtro" data-filtro="maule">🏔️ Mi Maule</button>
+          <button class="filtro" data-filtro="lectura">📚 Lectura</button>
+          <button class="filtro" data-filtro="fantasia">🪄 Fantasía</button>
+        </div>
+
+        <div class="galeria" id="galeria-grid" aria-label="Dibujos para colorear">
+          <!-- Se rellena con JS -->
+        </div>
+      </section>
+
+      <!-- COLOREAR -->
+      <section class="panel" role="tabpanel" id="panel-colorear" aria-labelledby="tab-colorear" data-panel="colorear" hidden>
+        <div class="panel-intro panel-intro-compacto">
+          <p class="etiqueta">A pintar</p>
+          <h2>Tu mesa para <span class="acento">colorear</span></h2>
+          <p class="panel-bajada" id="colorear-nombre-dibujo">Elige un dibujo de la galería o empieza con este.</p>
+        </div>
+
+        <div class="espacio-colorear">
+          <div class="herramientas" aria-label="Herramientas de pintura">
+            <div class="herramienta-grupo">
+              <p class="herramienta-label">Herramienta</p>
+              <div class="herramienta-botones">
+                <button class="btn-herramienta activo" data-tool="cubo" title="Rellenar con color" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m16 7 2 2-7.5 7.5a2.1 2.1 0 0 1-3 0L5 14l7-7 2 2"/><path d="m14 5 3 3"/><path d="M19 14s2 2.2 2 3.5a2 2 0 1 1-4 0c0-1.3 2-3.5 2-3.5Z" fill="currentColor" stroke="none"/></svg>
+                  <span>Rellenar</span>
+                </button>
+                <button class="btn-herramienta" data-tool="pincel" title="Pincel" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4l6 6-8 8H6v-6l8-8Z"/><path d="M12 6l6 6"/></svg>
+                  <span>Pincel</span>
+                </button>
+                <button class="btn-herramienta" data-tool="goma" title="Goma" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 16 3.5 12.5a2 2 0 0 1 0-2.8L10 3.2a2 2 0 0 1 2.8 0L19.3 9.7a2 2 0 0 1 0 2.8L13 18.8"/><path d="M7 16h10"/></svg>
+                  <span>Goma</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="herramienta-grupo">
+              <p class="herramienta-label">Colores</p>
+              <div class="paleta" id="paleta" aria-label="Paleta de colores">
+                <!-- colores -->
+              </div>
+              <div class="color-propio">
+                <label class="color-propio-label" for="color-picker">
+                  <span class="color-propio-muestra" id="color-propio-muestra"></span>
+                  <span>Otro color</span>
+                </label>
+                <input type="color" id="color-picker" value="#ff6b6b" class="color-input">
+              </div>
+            </div>
+
+            <div class="herramienta-grupo" id="grupo-grosor">
+              <p class="herramienta-label">Grosor</p>
+              <input type="range" id="grosor" min="2" max="36" value="10" class="rango">
+            </div>
+
+            <div class="herramienta-grupo herramienta-grupo-acciones">
+              <p class="herramienta-label">Acciones</p>
+              <div class="acciones-pintura">
+                <button class="btn-accion" id="btn-deshacer" title="Deshacer">↶ Deshacer</button>
+                <button class="btn-accion" id="btn-limpiar" title="Borrar todo el color">Limpiar</button>
+                <button class="btn-accion btn-accion-primario" id="btn-descargar" title="Guardar mi dibujo">⬇ Guardar</button>
+                <button class="btn-accion" id="btn-imprimir" title="Imprimir">🖨 Imprimir</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lienzo-wrap">
+            <div class="lienzo-marco" id="lienzo-marco">
+              <canvas id="canvas-pintura" width="900" height="900" aria-label="Lienzo para colorear" role="img"></canvas>
+            </div>
+            <p class="lienzo-ayuda" id="lienzo-ayuda">Toca una parte del dibujo para rellenarla de color.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MI NOMBRE -->
+      <section class="panel" role="tabpanel" id="panel-nombre" aria-labelledby="tab-nombre" data-panel="nombre" hidden>
+        <div class="panel-intro">
+          <p class="etiqueta">Personalizado</p>
+          <h2>Colorea tu <span class="acento">nombre</span></h2>
+          <p class="panel-bajada">Escribe tu nombre y crea un dibujo para colorear con letras grandes. ¡Después puedes pintarlo o imprimirlo!</p>
+        </div>
+
+        <div class="nombre-layout">
+          <div class="nombre-controles tarjeta-blanca">
+            <label class="campo-label" for="nombre-input">Tu nombre</label>
+            <input type="text" id="nombre-input" class="campo-texto" maxlength="14" placeholder="Escribe tu nombre" value="Maule" autocomplete="off" spellcheck="false">
+            <p class="campo-ayuda">Hasta 14 letras. Puedes usar tildes y ñ.</p>
+
+            <label class="campo-label" for="nombre-tema">Decoración</label>
+            <div class="opciones-tema" id="nombre-tema">
+              <button class="opcion-tema activo" data-tema="estrellas" aria-pressed="true">⭐ Estrellas</button>
+              <button class="opcion-tema" data-tema="flores" aria-pressed="false">🌸 Flores</button>
+              <button class="opcion-tema" data-tema="bichos" aria-pressed="false">🐞 Bichitos</button>
+              <button class="opcion-tema" data-tema="espacio" aria-pressed="false">🚀 Espacio</button>
+              <button class="opcion-tema" data-tema="mar" aria-pressed="false">🌊 Mar</button>
+            </div>
+
+            <div class="nombre-acciones">
+              <button class="btn-grande btn-primario" id="btn-nombre-crear">Crear mi dibujo</button>
+              <button class="btn-grande btn-secundario" id="btn-nombre-colorear">Pintarlo en línea</button>
+            </div>
+          </div>
+
+          <div class="nombre-resultado">
+            <div class="lienzo-marco lienzo-marco-nombre">
+              <svg id="svg-nombre" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dibujo de tu nombre para colorear">
+                <rect width="1000" height="700" fill="#ffffff"/>
+                <g id="nombre-decoracion"></g>
+                <g id="nombre-letras"></g>
+                <text x="500" y="670" text-anchor="middle" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="20" fill="#9a8a78">Sala Infantil · Biblioteca Pública del Maule</text>
+              </svg>
+            </div>
+            <div class="nombre-acciones-bajo">
+              <button class="btn-accion btn-accion-primario" id="btn-nombre-descargar">⬇ Guardar imagen</button>
+              <button class="btn-accion" id="btn-nombre-imprimir">🖨 Imprimir</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MI FOTO -->
+      <section class="panel" role="tabpanel" id="panel-foto" aria-labelledby="tab-foto" data-panel="foto" hidden>
+        <div class="panel-intro">
+          <p class="etiqueta">Tu foto</p>
+          <h2>Convierte una foto en <span class="acento">dibujo para colorear</span></h2>
+          <p class="panel-bajada">Elige una foto tuya, de tu mascota o de tu lugar favorito. La convertiremos en un dibujo con líneas para pintar. <strong>Tu foto no se sube a internet:</strong> todo pasa en tu dispositivo.</p>
+        </div>
+
+        <div class="foto-layout">
+          <div class="foto-controles tarjeta-blanca">
+            <label class="campo-label" for="foto-input">Elige una foto</label>
+            <div class="subida-zona" id="subida-zona">
+              <input type="file" id="foto-input" accept="image/*" class="subida-input">
+              <div class="subida-contenido">
+                <span class="subida-icono" aria-hidden="true">📷</span>
+                <span class="subida-texto">Toca aquí para elegir una foto</span>
+                <span class="subida-chica">o arrástrala aquí</span>
+              </div>
+            </div>
+
+            <label class="campo-label" for="foto-detalle">Detalle de las líneas</label>
+            <input type="range" id="foto-detalle" min="1" max="5" value="3" class="rango">
+            <div class="rango-marcas"><span>Suave</span><span>Fuerte</span></div>
+
+            <label class="campo-label" for="foto-grosor">Grosor</label>
+            <input type="range" id="foto-grosor" min="1" max="4" value="2" class="rango">
+            <div class="rango-marcas"><span>Fino</span><span>Grueso</span></div>
+
+            <div class="nombre-acciones">
+              <button class="btn-grande btn-primario" id="btn-foto-convertir">Convertir en dibujo</button>
+              <button class="btn-grande btn-secundario" id="btn-foto-colorear">Pintarlo en línea</button>
+            </div>
+          </div>
+
+          <div class="foto-resultado">
+            <div class="foto-previas">
+              <figure class="foto-previa">
+                <figcaption>Tu foto</figcaption>
+                <div class="foto-marco">
+                  <img id="foto-original" alt="Tu foto original" class="foto-img" />
+                  <div class="foto-placeholder" id="foto-placeholder-original">Aún no hay foto</div>
+                </div>
+              </figure>
+              <figure class="foto-previa">
+                <figcaption>Dibujo para colorear</figcaption>
+                <div class="foto-marco">
+                  <canvas id="foto-canvas" width="800" height="800" aria-label="Foto convertida en dibujo"></canvas>
+                  <div class="foto-placeholder" id="foto-placeholder-resultado">Aquí aparecerá tu dibujo</div>
+                </div>
+              </figure>
+            </div>
+            <div class="nombre-acciones-bajo">
+              <button class="btn-accion btn-accion-primario" id="btn-foto-descargar">⬇ Guardar dibujo</button>
+              <button class="btn-accion" id="btn-foto-imprimir">🖨 Imprimir</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIBUJO LIBRE -->
+      <section class="panel" role="tabpanel" id="panel-libre" aria-labelledby="tab-libre" data-panel="libre" hidden>
+        <div class="panel-intro">
+          <p class="etiqueta">Crea desde cero</p>
+          <h2>Dibujo <span class="acento">libre</span></h2>
+          <p class="panel-bajada">Una hoja en blanco para dibujar lo que quieras. Usa el pincel, elige colores y guarda tu creación.</p>
+        </div>
+
+        <div class="espacio-colorear espacio-libre">
+          <div class="herramientas" aria-label="Herramientas de dibujo">
+            <div class="herramienta-grupo">
+              <p class="herramienta-label">Herramienta</p>
+              <div class="herramienta-botones">
+                <button class="btn-herramienta activo" data-tool-libre="pincel" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4l6 6-8 8H6v-6l8-8Z"/><path d="M12 6l6 6"/></svg>
+                  <span>Pincel</span>
+                </button>
+                <button class="btn-herramienta" data-tool-libre="goma" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 16 3.5 12.5a2 2 0 0 1 0-2.8L10 3.2a2 2 0 0 1 2.8 0L19.3 9.7a2 2 0 0 1 0 2.8L13 18.8"/><path d="M7 16h10"/></svg>
+                  <span>Goma</span>
+                </button>
+              </div>
+            </div>
+            <div class="herramienta-grupo">
+              <p class="herramienta-label">Colores</p>
+              <div class="paleta" id="paleta-libre" aria-label="Paleta de colores"></div>
+              <div class="color-propio">
+                <label class="color-propio-label" for="color-picker-libre">
+                  <span class="color-propio-muestra" id="color-propio-muestra-libre"></span>
+                  <span>Otro color</span>
+                </label>
+                <input type="color" id="color-picker-libre" value="#2a7a5a" class="color-input">
+              </div>
+            </div>
+            <div class="herramienta-grupo">
+              <p class="herramienta-label">Grosor</p>
+              <input type="range" id="grosor-libre" min="2" max="40" value="8" class="rango">
+            </div>
+            <div class="herramienta-grupo herramienta-grupo-acciones">
+              <p class="herramienta-label">Acciones</p>
+              <div class="acciones-pintura">
+                <button class="btn-accion" id="btn-deshacer-libre">↶ Deshacer</button>
+                <button class="btn-accion" id="btn-limpiar-libre">Limpiar hoja</button>
+                <button class="btn-accion btn-accion-primario" id="btn-descargar-libre">⬇ Guardar</button>
+                <button class="btn-accion" id="btn-imprimir-libre">🖨 Imprimir</button>
+              </div>
+            </div>
+          </div>
+          <div class="lienzo-wrap">
+            <div class="lienzo-marco">
+              <canvas id="canvas-libre" width="900" height="900" aria-label="Lienzo de dibujo libre" role="img"></canvas>
+            </div>
+            <p class="lienzo-ayuda">Dibuja con el dedo o el mouse. ¡Lo que imagines!</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="wrap pie-inner">
+      <div class="pie-marca">
+        <p class="pie-titulo">Colorea en la Biblio</p>
+        <p class="pie-texto">Un espacio gratuito de la <strong>Sala Infantil</strong> de la <strong>Biblioteca Pública del Maule</strong> para crear, pintar e imaginar.</p>
+      </div>
+      <div class="pie-datos">
+        <p><span class="pie-emoji" aria-hidden="true">📍</span> Calle 1 Sur 1026, Talca, Región del Maule</p>
+        <p><span class="pie-emoji" aria-hidden="true">🕐</span> Lunes a jueves 9:00–18:00 · Viernes 9:00–17:00 · Sábados 10:00–15:00</p>
+        <p><span class="pie-emoji" aria-hidden="true">✉️</span> bibliotecapublicadelmaule@gmail.com</p>
+        <p><span class="pie-emoji" aria-hidden="true">💛</span> Uso gratuito para niñas, niños y familias</p>
+      </div>
+    </div>
+    <div class="wrap pie-base">
+      <p>Hecho con cariño para la comunidad lectora del Maule.</p>
+    </div>
+  </footer>
+
+  <script src="dibujos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

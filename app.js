@@ -1,0 +1,918 @@
+﻿/* ===========================================
+   Colorea en la Biblio - App
+   Sala Infantil · Biblioteca Pública del Maule
+   =========================================== */
+(() => {
+  'use strict';
+
+  // ---------- Utilidades ----------
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const  = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+  const paletaColores = [
+    '#FF6B6B', '#FF9E7A', '#FFB347', '#FFD93D', '#FFF275',
+    '#B8E986', '#6BCB77', '#34A853', '#4ECDC4', '#45B7D1',
+    '#5B9BD5', '#6C7CE0', '#9B7ED9', '#D08BE0', '#F4A6C8',
+    '#FFB6C1', '#F5D0A9', '#C69C6D', '#8B5A2B', '#6B6B6B',
+    '#3B3B3B', '#FFFFFF'
+  ];
+
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const n = parseInt(full, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function svgToDataUrl(svg) {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function downloadCanvas(canvas, nombre, bg = '#ffffff') {
+    // flatten on white background
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, 0, 0);
+    const a = document.createElement('a');
+    a.download = nombre;
+    a.href = out.toDataURL('image/png');
+    a.click();
+  }
+
+  function downloadDataUrl(dataUrl, nombre) {
+    const a = document.createElement('a');
+    a.download = nombre;
+    a.href = dataUrl;
+    a.click();
+  }
+
+  function printImage(dataUrl, titulo) {
+    const w = window.open('', '_blank');
+    if (!w) { alert('Permite las ventanas emergentes para imprimir.'); return; }
+    w.document.write(<!doctype html><html><head><meta charset="utf-8"><title></title>
+      <style>html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;background:#fff}
+      img{max-width:100%;max-height:100vh;object-fit:contain} @page{margin:10mm}</style></head>
+      <body><img src="" alt="" onload="window.print();setTimeout(()=>window.close(),300)"></body></html>);
+    w.document.close();
+  }
+
+  function printCanvas(canvas, titulo) {
+    const out = document.createElement('canvas');
+    out.width = canvas.width; out.height = canvas.height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,out.width,out.height);
+    ctx.drawImage(canvas, 0, 0);
+    printImage(out.toDataURL('image/png'), titulo);
+  }
+
+  // ---------- Tabs ----------
+  const tabs = ('.tab[data-tab]');
+  const panels = ('.panel[data-panel]');
+
+  function irATab(nombre) {
+    tabs.forEach(t => {
+      const activo = t.dataset.tab === nombre;
+      t.classList.toggle('activo', activo);
+      t.setAttribute('aria-selected', activo ? 'true' : 'false');
+      t.tabIndex = activo ? 0 : -1;
+    });
+    panels.forEach(p => {
+      const activo = p.dataset.panel === nombre;
+      p.classList.toggle('activo', activo);
+      p.hidden = !activo;
+    });
+    // scroll nav into view on mobile
+    const nav = .navegacion;
+    if (nav) {
+      const top = nav.getBoundingClientRect().top + window.scrollY - 8;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+    }
+    // lazy init
+    if (nombre === 'colorear') asegurarColoringListo();
+    if (nombre === 'libre') asegurarLibreListo();
+    if (nombre === 'nombre') asegurarNombreListo();
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => irATab(tab.dataset.tab));
+    tab.addEventListener('keydown', (e) => {
+      let idx = i;
+      if (e.key === 'ArrowRight') idx = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') idx = (i - 1 + tabs.length) % tabs.length;
+      else return;
+      e.preventDefault();
+      tabs[idx].focus();
+      irATab(tabs[idx].dataset.tab);
+    });
+  });
+
+  // ---------- Galería ----------
+  const galeriaGrid = #galeria-grid;
+  const filtros = ('.filtro[data-filtro]');
+  let filtroActual = 'todos';
+
+  function renderGaleria() {
+    const items = filtroActual === 'todos' ? DIBUJOS : DIBUJOS.filter(d => d.categoria === filtroActual);
+    galeriaGrid.innerHTML = items.map(d => 
+      <article class="tarjeta-dibujo" data-id="">
+        <div class="tarjeta-preview" data-accion="pintar" data-id="" role="button" tabindex="0" aria-label="Pintar ">
+          <span class="tarjeta-badge"> </span>
+          
+        </div>
+        <div class="tarjeta-cuerpo">
+          <h3 class="tarjeta-nombre"></h3>
+          <div class="tarjeta-acciones">
+            <button class="btn-chico btn-chico-primario" data-accion="pintar" data-id="">🎨 Pintar</button>
+            <button class="btn-chico" data-accion="imprimir" data-id="">🖨 Imprimir</button>
+          </div>
+        </div>
+      </article>
+    ).join('');
+  }
+
+  function etiquetaCategoria(cat) {
+    const map = { animales: 'Animales', naturaleza: 'Naturaleza', maule: 'Mi Maule', lectura: 'Lectura', fantasia: 'Fantasía' };
+    return map[cat] || cat;
+  }
+
+  filtros.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filtros.forEach(b => b.classList.toggle('activo', b === btn));
+      filtroActual = btn.dataset.filtro;
+      renderGaleria();
+    });
+  });
+
+  galeriaGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-accion]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const dibujo = DIBUJOS.find(d => d.id === id);
+    if (!dibujo) return;
+    if (btn.dataset.accion === 'pintar') {
+      cargarDibujoEnLienzo(dibujo);
+      irATab('colorear');
+    } else if (btn.dataset.accion === 'imprimir') {
+      imprimirDibujo(dibujo);
+    }
+  });
+
+  galeriaGrid.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const btn = e.target.closest('[data-accion="pintar"]');
+    if (!btn) return;
+    e.preventDefault();
+    const dibujo = DIBUJOS.find(d => d.id === btn.dataset.id);
+    if (dibujo) { cargarDibujoEnLienzo(dibujo); irATab('colorear'); }
+  });
+
+  async function imprimirDibujo(dibujo) {
+    // render at high res
+    const dataUrl = await svgToPngDataUrl(dibujo.svg, 1600);
+    printImage(dataUrl, dibujo.nombre + ' - Colorea en la Biblio');
+  }
+
+  async function svgToPngDataUrl(svg, size) {
+    const img = await loadImage(svgToDataUrl(svg));
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(img, 0, 0, size, size);
+    return c.toDataURL('image/png');
+  }
+
+  // ---------- Motor de colorear (dos capas) ----------
+  const canvasPintura = #canvas-pintura;
+  const ctxPintura = canvasPintura.getContext('2d', { willReadFrequently: true });
+  const marcoPintura = #lienzo-marco;
+
+  // Crear capa de líneas encima
+  const canvasLineas = document.createElement('canvas');
+  canvasLineas.width = canvasPintura.width;
+  canvasLineas.height = canvasPintura.height;
+  canvasLineas.style.position = 'absolute';
+  canvasLineas.style.left = '0';
+  canvasLineas.style.top = '0';
+  canvasLineas.style.width = '100%';
+  canvasLineas.style.height = '100%';
+  canvasLineas.style.pointerEvents = 'none';
+  canvasLineas.style.borderRadius = '8px';
+  canvasLineas.setAttribute('aria-hidden', 'true');
+  const ctxLineas = canvasLineas.getContext('2d');
+
+  // envolver canvas en contenedor posicionado
+  const lienzoStack = document.createElement('div');
+  lienzoStack.style.position = 'relative';
+  lienzoStack.style.width = '100%';
+  lienzoStack.style.lineHeight = '0';
+  canvasPintura.parentNode.insertBefore(lienzoStack, canvasPintura);
+  lienzoStack.appendChild(canvasPintura);
+  lienzoStack.appendChild(canvasLineas);
+  // canvasPintura style adjustments
+  canvasPintura.style.display = 'block';
+  canvasPintura.style.width = '100%';
+  canvasPintura.style.height = 'auto';
+
+  let dibujoActual = null;
+  let herramientaActual = 'cubo';
+  let colorActual = paletaColores[0];
+  let grosorActual = 10;
+  let pintando = false;
+  let undoStack = [];
+  const UNDO_MAX = 20;
+
+  function asegurarColoringListo() {
+    if (dibujoActual) return;
+    // cargar el primero por defecto
+    cargarDibujoEnLienzo(DIBUJOS[0]);
+  }
+
+  async function cargarDibujoEnLienzo(dibujo) {
+    dibujoActual = dibujo;
+    #colorear-nombre-dibujo.textContent = 'Estás pintando: ' + dibujo.nombre + '. Toca una parte para rellenarla de color.';
+    await renderLineArt(dibujo.svg);
+    limpiarColor(false);
+    undoStack = [];
+    pushUndo();
+  }
+
+  function hacerLineasTransparentes() {
+    const imgData = ctxLineas.getImageData(0, 0, canvasLineas.width, canvasLineas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i+1], b = d[i+2], a = d[i+3];
+      const lum = r * 0.299 + g * 0.587 + b * 0.114;
+      if (lum > 210 || a < 10) {
+        d[i+3] = 0;
+      } else {
+        const alpha = clamp(Math.round((255 - lum) * 1.5), 60, 255);
+        d[i] = 35; d[i+1] = 35; d[i+2] = 35; d[i+3] = alpha;
+      }
+    }
+    ctxLineas.putImageData(imgData, 0, 0);
+  }
+
+  function dibujarImagenCentrada(ctx, img, w, h) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const scale = Math.min(w / iw, h / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (w - dw) / 2;
+    const dy = (h - dh) / 2;
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  async function renderLineArt(svgString) {
+    const img = await loadImage(svgToDataUrl(svgString));
+    ctxLineas.clearRect(0, 0, canvasLineas.width, canvasLineas.height);
+    dibujarImagenCentrada(ctxLineas, img, canvasLineas.width, canvasLineas.height);
+    hacerLineasTransparentes();
+    ctxPintura.fillStyle = '#ffffff';
+    ctxPintura.fillRect(0, 0, canvasPintura.width, canvasPintura.height);
+  }
+
+  function limpiarColor(guardarUndo = true) {
+    ctxPintura.fillStyle = '#ffffff';
+    ctxPintura.fillRect(0, 0, canvasPintura.width, canvasPintura.height);
+    if (guardarUndo) pushUndo();
+  }
+
+  function pushUndo() {
+    try {
+      if (undoStack.length >= UNDO_MAX) undoStack.shift();
+      undoStack.push(ctxPintura.getImageData(0, 0, canvasPintura.width, canvasPintura.height));
+    } catch (e) { /* ignore */ }
+  }
+
+  function deshacer() {
+    if (undoStack.length <= 1) return;
+    undoStack.pop(); // estado actual
+    const prev = undoStack[undoStack.length - 1];
+    ctxPintura.putImageData(prev, 0, 0);
+  }
+
+  function getCanvasPos(e, canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const point = e.touches ? e.touches[0] : e;
+    return {
+      x: Math.floor((point.clientX - rect.left) * scaleX),
+      y: Math.floor((point.clientY - rect.top) * scaleY)
+    };
+  }
+
+  function esLinea(x, y) {
+    // mira la capa de líneas: si el pixel es oscuro, es borde
+    const d = ctxLineas.getImageData(x, y, 1, 1).data;
+    // luminosidad simple
+    const lum = (d[0] * 0.299 + d[1] * 0.587 + d[2] * 0.114);
+    return lum < 140;
+  }
+
+  function floodFill(startX, startY, fillHex) {
+    const w = canvasPintura.width;
+    const h = canvasPintura.height;
+    if (startX < 0 || startY < 0 || startX >= w || startY >= h) return;
+
+    const img = ctxPintura.getImageData(0, 0, w, h);
+    const data = img.data;
+    const lineImg = ctxLineas.getImageData(0, 0, w, h).data;
+    const fill = hexToRgb(fillHex);
+
+    const startIdx = (startY * w + startX) * 4;
+    const startR = data[startIdx], startG = data[startIdx+1], startB = data[startIdx+2];
+
+    // si ya es el mismo color, nada
+    if (Math.abs(startR - fill.r) < 10 && Math.abs(startG - fill.g) < 10 && Math.abs(startB - fill.b) < 10) return;
+    // no rellenar sobre línea
+    const startLum = (lineImg[startIdx] * 0.299 + lineImg[startIdx+1] * 0.587 + lineImg[startIdx+2] * 0.114);
+    if (startLum < 140) return;
+
+    const visited = new Uint8Array(w * h);
+    const stack = [startX, startY];
+    const tolerance = 40;
+    const lineTol = 140;
+
+    function matches(idx) {
+      const lr = lineImg[idx], lg = lineImg[idx+1], lb = lineImg[idx+2], la = lineImg[idx+3];
+      const lum = (lr * 0.299 + lg * 0.587 + lb * 0.114);
+      if (la > 60 && lum < lineTol) return false; // es borde de l?nea
+      const r = data[idx], g = data[idx+1], b = data[idx+2];
+      return Math.abs(r - startR) <= tolerance && Math.abs(g - startG) <= tolerance && Math.abs(b - startB) <= tolerance;
+    }
+
+    while (stack.length) {
+      const y = stack.pop();
+      const x = stack.pop();
+      let idx = (y * w + x) * 4;
+      let py = y;
+      // subir
+      let currentY = y;
+      let currentIdx = (currentY * w + x) * 4;
+      while (currentY >= 0 && !visited[currentY * w + x] && matches(currentIdx)) {
+        currentY--;
+        currentIdx -= w * 4;
+      }
+      currentY++;
+      currentIdx += w * 4;
+      let spanLeft = false;
+      let spanRight = false;
+      while (currentY < h && !visited[currentY * w + x] && matches(currentIdx)) {
+        visited[currentY * w + x] = 1;
+        data[currentIdx] = fill.r;
+        data[currentIdx+1] = fill.g;
+        data[currentIdx+2] = fill.b;
+        data[currentIdx+3] = 255;
+
+        if (x > 0) {
+          if (!visited[currentY * w + (x - 1)] && matches(currentIdx - 4)) {
+            if (!spanLeft) { stack.push(x - 1, currentY); spanLeft = true; }
+          } else spanLeft = false;
+        }
+        if (x < w - 1) {
+          if (!visited[currentY * w + (x + 1)] && matches(currentIdx + 4)) {
+            if (!spanRight) { stack.push(x + 1, currentY); spanRight = true; }
+          } else spanRight = false;
+        }
+        currentY++;
+        currentIdx += w * 4;
+      }
+    }
+
+    ctxPintura.putImageData(img, 0, 0);
+  }
+
+
+  // ---------- Interacci?n colorear ----------
+  function pintarEn(pos, prevPos) {
+    ctxPintura.save();
+    ctxPintura.lineCap = 'round';
+    ctxPintura.lineJoin = 'round';
+    ctxPintura.lineWidth = grosorActual;
+    if (herramientaActual === 'goma') {
+      ctxPintura.globalCompositeOperation = 'source-over';
+      ctxPintura.strokeStyle = '#ffffff';
+    } else {
+      ctxPintura.globalCompositeOperation = 'source-over';
+      ctxPintura.strokeStyle = colorActual;
+    }
+    ctxPintura.beginPath();
+    if (prevPos) {
+      ctxPintura.moveTo(prevPos.x, prevPos.y);
+      ctxPintura.lineTo(pos.x, pos.y);
+    } else {
+      ctxPintura.moveTo(pos.x, pos.y);
+      ctxPintura.lineTo(pos.x + 0.1, pos.y + 0.1);
+    }
+    ctxPintura.stroke();
+    ctxPintura.restore();
+  }
+
+  let ultimoPos = null;
+
+  function pointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    const pos = getCanvasPos(e, canvasPintura);
+    if (herramientaActual === 'cubo') {
+      floodFill(pos.x, pos.y, colorActual);
+      pushUndo();
+      return;
+    }
+    pintando = true;
+    ultimoPos = pos;
+    pintarEn(pos, null);
+    canvasPintura.setPointerCapture && canvasPintura.setPointerCapture(e.pointerId);
+  }
+
+  function pointerMove(e) {
+    if (!pintando) return;
+    const pos = getCanvasPos(e, canvasPintura);
+    pintarEn(pos, ultimoPos);
+    ultimoPos = pos;
+  }
+
+  function pointerUp(e) {
+    if (!pintando) return;
+    pintando = false;
+    ultimoPos = null;
+    pushUndo();
+  }
+
+  canvasPintura.addEventListener('pointerdown', pointerDown);
+  canvasPintura.addEventListener('pointermove', pointerMove);
+  canvasPintura.addEventListener('pointerup', pointerUp);
+  canvasPintura.addEventListener('pointerleave', pointerUp);
+  canvasPintura.addEventListener('pointercancel', pointerUp);
+  canvasPintura.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+
+  // Herramientas
+  $$('.btn-herramienta[data-tool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      herramientaActual = btn.dataset.tool;
+      $$('.btn-herramienta[data-tool]').forEach(b => {
+        b.classList.toggle('activo', b === btn);
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      const ayuda = $('#lienzo-ayuda');
+      if (herramientaActual === 'cubo') ayuda.textContent = 'Toca una parte del dibujo para rellenarla de color.';
+      else if (herramientaActual === 'pincel') ayuda.textContent = 'Arrastra para pintar con el pincel.';
+      else ayuda.textContent = 'Arrastra para borrar el color y volver al blanco.';
+      canvasPintura.style.cursor = herramientaActual === 'cubo' ? 'pointer' : 'crosshair';
+    });
+  });
+
+  // Paleta
+  function construirPaleta(contenedorId, inputId, muestraId, onPick) {
+    const cont = $(contenedorId);
+    cont.innerHTML = paletaColores.map((c, i) =>
+      '<button class="color-swatch ' + (i === 0 ? 'activo' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Color ' + c + '" aria-pressed="' + (i===0?'true':'false') + '"></button>'
+    ).join('');
+    cont.addEventListener('click', (e) => {
+      const btn = e.target.closest('.color-swatch');
+      if (!btn) return;
+      cont.querySelectorAll('.color-swatch').forEach(b => { b.classList.toggle('activo', b === btn); b.setAttribute('aria-pressed', b===btn?'true':'false'); });
+      onPick(btn.dataset.color);
+      if (muestraId) $(muestraId).style.background = btn.dataset.color;
+    });
+    const input = $(inputId);
+    if (input) {
+      input.addEventListener('input', (e) => {
+        onPick(e.target.value);
+        cont.querySelectorAll('.color-swatch').forEach(b => { b.classList.remove('activo'); b.setAttribute('aria-pressed','false'); });
+        if (muestraId) $(muestraId).style.background = e.target.value;
+      });
+    }
+  }
+
+  construirPaleta('#paleta', '#color-picker', '#color-propio-muestra', (c) => { colorActual = c; });
+  $('#color-propio-muestra').style.background = colorActual;
+
+  $('#grosor').addEventListener('input', (e) => { grosorActual = parseInt(e.target.value, 10); });
+
+  $('#btn-deshacer').addEventListener('click', deshacer);
+  $('#btn-limpiar').addEventListener('click', () => { limpiarColor(true); });
+  $('#btn-descargar').addEventListener('click', () => {
+    const out = componerLienzo(canvasPintura, canvasLineas);
+    downloadCanvas(out, (dibujoActual ? dibujoActual.id : 'dibujo') + '-coloreado.png');
+  });
+  $('#btn-imprimir').addEventListener('click', () => {
+    const out = componerLienzo(canvasPintura, canvasLineas);
+    printCanvas(out, (dibujoActual ? dibujoActual.nombre : 'Dibujo') + ' - Colorea en la Biblio');
+  });
+
+  function componerLienzo(capaColor, capaLineas) {
+    const out = document.createElement('canvas');
+    out.width = capaColor.width; out.height = capaColor.height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(capaColor, 0, 0);
+    ctx.drawImage(capaLineas, 0, 0);
+    return out;
+  }
+
+
+  // ---------- Mi Nombre ----------
+  let nombreListo = false;
+  let nombreTema = 'estrellas';
+
+  function asegurarNombreListo() {
+    if (nombreListo) return;
+    nombreListo = true;
+    generarNombre();
+  }
+
+  const nombreInput = $('#nombre-input');
+  const nombreLetras = $('#nombre-letras');
+  const nombreDecor = $('#nombre-decoracion');
+
+  function escaparSvg(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function generarNombre() {
+    const raw = (nombreInput.value || '').trim() || 'Maule';
+    const nombre = raw.slice(0, 14);
+    const letras = nombre.split('');
+    const n = letras.length;
+    const anchoMax = 860;
+    const tam = clamp(Math.floor(anchoMax / Math.max(n, 1) * 1.15), 60, 170);
+    const totalW = n * tam * 0.62;
+    const startX = 500 - totalW / 2 + (tam * 0.31);
+    const y = 380;
+
+    let letrasSvg = '';
+    letras.forEach((ch, i) => {
+      const x = startX + i * tam * 0.62;
+      const rot = (Math.sin(i * 1.3) * 5).toFixed(1);
+      const fill = 'white';
+      letrasSvg += `<g transform="translate(${x.toFixed(1)},${y}) rotate(${rot})">
+        <text text-anchor="middle" dominant-baseline="middle" font-family="Zilla Slab, Georgia, serif" font-weight="700" font-size="${tam}"
+          fill="${fill}" stroke="#2f2f2f" stroke-width="${Math.max(3, tam*0.035).toFixed(1)}" stroke-linejoin="round" paint-order="stroke fill">${escaparSvg(ch)}</text>
+      </g>`;
+    });
+    nombreLetras.innerHTML = letrasSvg;
+    nombreDecor.innerHTML = decoracionNombre(nombreTema, nombre);
+  }
+
+  function decoracionNombre(tema, nombre) {
+    const seed = nombre.length;
+    const rand = (i) => { const x = Math.sin(seed * 99 + i * 77) * 10000; return x - Math.floor(x); };
+    let out = '';
+    const items = {
+      estrellas: (x,y,s,r) => `<path transform="translate(${x},${y}) rotate(${r}) scale(${s})" d="M0-18 L5-6 L18-6 L8 2 L12 15 L0 7 L-12 15 L-8 2 L-18-6 L-5-6 Z" fill="white" stroke="#2f2f2f" stroke-width="2.5"/>`,
+      flores: (x,y,s,r) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><circle cx="0" cy="-12" r="8" fill="white" stroke="#2f2f2f" stroke-width="2"/><circle cx="11" cy="-4" r="8" fill="white" stroke="#2f2f2f" stroke-width="2"/><circle cx="7" cy="9" r="8" fill="white" stroke="#2f2f2f" stroke-width="2"/><circle cx="-7" cy="9" r="8" fill="white" stroke="#2f2f2f" stroke-width="2"/><circle cx="-11" cy="-4" r="8" fill="white" stroke="#2f2f2f" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="white" stroke="#2f2f2f" stroke-width="2"/></g>`,
+      bichos: (x,y,s,r) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><ellipse cx="0" cy="0" rx="14" ry="11" fill="white" stroke="#2f2f2f" stroke-width="2"/><line x1="0" y1="-11" x2="0" y2="11" stroke="#2f2f2f" stroke-width="2"/><circle cx="-5" cy="-2" r="3" fill="white" stroke="#2f2f2f" stroke-width="1.5"/><circle cx="5" cy="-2" r="3" fill="white" stroke="#2f2f2f" stroke-width="1.5"/><circle cx="-4" cy="5" r="2.5" fill="white" stroke="#2f2f2f" stroke-width="1.5"/><circle cx="5" cy="5" r="2.5" fill="white" stroke="#2f2f2f" stroke-width="1.5"/><line x1="-6" y1="-11" x2="-12" y2="-20" stroke="#2f2f2f" stroke-width="1.8"/><line x1="6" y1="-11" x2="12" y2="-20" stroke="#2f2f2f" stroke-width="1.8"/><circle cx="-12" cy="-20" r="2" fill="#2f2f2f"/></g>`,
+      espacio: (x,y,s,r) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><path d="M0-18 L12 10 L-14 -4 L14 -4 L-12 10 Z" fill="white" stroke="#2f2f2f" stroke-width="2.2"/></g>`,
+      mar: (x,y,s,r) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><path d="M-18 0 Q-9 -10 0 0 Q9 10 18 0" fill="none" stroke="#2f2f2f" stroke-width="2.5"/><path d="M-18 10 Q-9 0 0 10 Q9 20 18 10" fill="none" stroke="#2f2f2f" stroke-width="2.5"/></g>`
+    };
+    const fn = items[tema] || items.estrellas;
+    // posiciones alrededor, evitando el centro donde van las letras
+    const posiciones = [];
+    for (let i = 0; i < 18; i++) {
+      const px = 60 + rand(i*3) * 880;
+      const py = 60 + rand(i*3+1) * 580;
+      // evitar zona central de letras
+      if (py > 260 && py < 500 && px > 80 && px < 920) { continue; }
+      posiciones.push({x:px,y:py,s:0.7 + rand(i*5)*0.9, r: rand(i*7)*360});
+    }
+    posiciones.forEach(p => { out += fn(p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(2), p.r.toFixed(1)); });
+    // un borde decorativo suave
+    out += `<rect x="30" y="30" width="940" height="640" rx="24" fill="none" stroke="#c9b89f" stroke-width="4" stroke-dasharray="14 10"/>`;
+    out += `<rect x="50" y="50" width="900" height="600" rx="16" fill="none" stroke="#d8cabb" stroke-width="2"/>`;
+    // peque?os destellos extra
+    for (let i=0;i<6;i++){
+      const x=80+rand(i+40)*840; const y=90+rand(i+50)*520;
+      if (pyZone(y)) continue;
+      out += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(3+rand(i+60)*5).toFixed(1)}" fill="white" stroke="#2f2f2f" stroke-width="1.8"/>`;
+    }
+    function pyZone(y){ return y>260 && y<500; }
+    // filtrar circulos que caen en zona letras (ya hecho arriba por pyZone)
+    return out;
+  }
+
+  // eventos nombre
+  $$('.opcion-tema').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.opcion-tema').forEach(b => { b.classList.toggle('activo', b===btn); b.setAttribute('aria-pressed', b===btn?'true':'false'); });
+      nombreTema = btn.dataset.tema;
+      generarNombre();
+    });
+  });
+  $('#btn-nombre-crear').addEventListener('click', generarNombre);
+  nombreInput.addEventListener('input', () => {
+    // generar en vivo suavemente
+    generarNombre();
+  });
+  nombreInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); generarNombre(); } });
+
+  function nombreSvgString() {
+    const svg = $('#svg-nombre');
+    // clonar para serializar limpio
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  }
+
+  $('#btn-nombre-descargar').addEventListener('click', async () => {
+    const dataUrl = await svgToPngDataUrl(nombreSvgString(), 1600);
+    downloadDataUrl(dataUrl, 'mi-nombre-para-colorear.png');
+  });
+  $('#btn-nombre-imprimir').addEventListener('click', async () => {
+    const dataUrl = await svgToPngDataUrl(nombreSvgString(), 1600);
+    printImage(dataUrl, 'Mi nombre para colorear - Colorea en la Biblio');
+  });
+  $('#btn-nombre-colorear').addEventListener('click', async () => {
+    const nombre = (nombreInput.value || 'Mi nombre').trim().slice(0,14) || 'Mi nombre';
+    const svg = nombreSvgString();
+    const fakeDibujo = { id: 'nombre-' + nombre.toLowerCase().replace(/[^a-z0-9???????]/gi,'') , nombre: 'Nombre: ' + nombre, svg: svg, categoria: 'nombre', emoji: '?' };
+    await cargarDibujoEnLienzo(fakeDibujo);
+    irATab('colorear');
+  });
+
+
+  // ---------- Foto a dibujo ----------
+  const fotoInput = $('#foto-input');
+  const fotoOriginal = $('#foto-original');
+  const fotoCanvas = $('#foto-canvas');
+  const fotoCtx = fotoCanvas.getContext('2d', { willReadFrequently: true });
+  let fotoImagen = null;
+
+  function cargarFoto(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      fotoOriginal.src = e.target.result;
+      fotoOriginal.classList.add('visible');
+      $('#foto-placeholder-original').classList.add('oculto');
+      const img = new Image();
+      img.onload = () => { fotoImagen = img; convertirFoto(); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  fotoInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) cargarFoto(e.target.files[0]);
+  });
+
+  // drag and drop
+  const subidaZona = $('#subida-zona');
+  ['dragenter','dragover'].forEach(ev => subidaZona.addEventListener(ev, (e) => { e.preventDefault(); subidaZona.classList.add('arrastrando'); }));
+  ['dragleave','drop'].forEach(ev => subidaZona.addEventListener(ev, (e) => { e.preventDefault(); subidaZona.classList.remove('arrastrando'); }));
+  subidaZona.addEventListener('drop', (e) => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) cargarFoto(file);
+  });
+
+  function convertirFoto() {
+    if (!fotoImagen) return;
+    const size = 900;
+    const w = size, h = size;
+    fotoCanvas.width = w; fotoCanvas.height = h;
+
+    // dibujar imagen centrada cubriendo
+    const iw = fotoImagen.naturalWidth, ih = fotoImagen.naturalHeight;
+    const scale = Math.max(w / iw, h / ih);
+    const sw = iw * scale, sh = ih * scale;
+    const dx = (w - sw) / 2, dy = (h - sh) / 2;
+    fotoCtx.fillStyle = '#fff';
+    fotoCtx.fillRect(0,0,w,h);
+    fotoCtx.drawImage(fotoImagen, dx, dy, sw, sh);
+
+    const imgData = fotoCtx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    // escala de grises
+    const gray = new Float32Array(w * h);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+      gray[p] = d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114;
+    }
+
+    // desenfoque leve para reducir ruido (caja simple)
+    const blurPasses = 1;
+    let src = gray;
+    for (let b = 0; b < blurPasses; b++) {
+      const dst = new Float32Array(w * h);
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          let sum = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) sum += src[(y+ky)*w + (x+kx)];
+          }
+          dst[y*w+x] = sum / 9;
+        }
+      }
+      src = dst;
+    }
+
+    // Sobel
+    const detalle = parseInt($('#foto-detalle').value, 10); // 1..5
+    const grosor = parseInt($('#foto-grosor').value, 10); // 1..4
+    const threshold = 70 - (detalle * 8); // m?s detalle = umbral m?s bajo
+    const edge = new Uint8ClampedArray(w * h);
+
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = y*w + x;
+        const gx =
+          -1*src[i-w-1] + 1*src[i-w+1] +
+          -2*src[i-1]   + 2*src[i+1] +
+          -1*src[i+w-1] + 1*src[i+w+1];
+        const gy =
+          -1*src[i-w-1] -2*src[i-w] -1*src[i-w+1] +
+           1*src[i+w-1] +2*src[i+w] +1*src[i+w+1];
+        const mag = Math.sqrt(gx*gx + gy*gy);
+        edge[i] = mag > threshold ? 1 : 0;
+      }
+    }
+
+    // engrosar l?neas si se pide
+    let finalEdge = edge;
+    if (grosor > 1) {
+      const passes = grosor - 1;
+      for (let p = 0; p < passes; p++) {
+        const dst = new Uint8ClampedArray(w * h);
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const i = y*w + x;
+            if (finalEdge[i]) { dst[i] = 1; continue; }
+            // si alg?n vecino es borde, marcar
+            if (finalEdge[i-1] || finalEdge[i+1] || finalEdge[i-w] || finalEdge[i+w]) dst[i] = 1;
+          }
+        }
+        finalEdge = dst;
+      }
+    }
+
+    // escribir imagen: blanco fondo, negro l?neas
+    const out = fotoCtx.createImageData(w, h);
+    const od = out.data;
+    for (let i = 0, p = 0; i < od.length; i += 4, p++) {
+      const v = finalEdge[p] ? 30 : 255;
+      od[i] = v; od[i+1] = v; od[i+2] = v; od[i+3] = 255;
+    }
+    fotoCtx.putImageData(out, 0, 0);
+    $('#foto-placeholder-resultado').classList.add('oculto');
+  }
+
+  $('#btn-foto-convertir').addEventListener('click', () => {
+    if (!fotoImagen) { alert('Primero elige una foto.'); return; }
+    convertirFoto();
+  });
+  $('#foto-detalle').addEventListener('input', () => { if (fotoImagen) convertirFoto(); });
+  $('#foto-grosor').addEventListener('input', () => { if (fotoImagen) convertirFoto(); });
+
+  $('#btn-foto-descargar').addEventListener('click', () => {
+    if (!fotoImagen) { alert('Primero elige una foto y convi?rtela.'); return; }
+    downloadCanvas(fotoCanvas, 'mi-foto-para-colorear.png');
+  });
+  $('#btn-foto-imprimir').addEventListener('click', () => {
+    if (!fotoImagen) { alert('Primero elige una foto y convi?rtela.'); return; }
+    printCanvas(fotoCanvas, 'Mi foto para colorear - Colorea en la Biblio');
+  });
+  $('#btn-foto-colorear').addEventListener('click', async () => {
+    if (!fotoImagen) { alert('Primero elige una foto y convi?rtela.'); return; }
+    // cargar el canvas como imagen en el lienzo de colorear
+    const dataUrl = fotoCanvas.toDataURL('image/png');
+    const fakeDibujo = { id: 'mi-foto', nombre: 'Mi foto', svg: null, dataUrl: dataUrl, categoria: 'foto', emoji: '??' };
+    await cargarDibujoDesdeDataUrl(fakeDibujo);
+    irATab('colorear');
+  });
+
+  async function cargarDibujoDesdeDataUrl(dibujo) {
+    dibujoActual = dibujo;
+    $('#colorear-nombre-dibujo').textContent = 'Est?s pintando: ' + dibujo.nombre + '. Toca una parte para rellenarla de color.';
+    const img = await loadImage(dibujo.dataUrl);
+    ctxLineas.clearRect(0, 0, canvasLineas.width, canvasLineas.height);
+    dibujarImagenCentrada(ctxLineas, img, canvasLineas.width, canvasLineas.height);
+    hacerLineasTransparentes();
+    ctxPintura.fillStyle = '#ffffff';
+    ctxPintura.fillRect(0, 0, canvasPintura.width, canvasPintura.height);
+    undoStack = [];
+    pushUndo();
+  }
+
+
+  // ---------- Dibujo libre ----------
+  const canvasLibre = $('#canvas-libre');
+  const ctxLibre = canvasLibre.getContext('2d');
+  let libreListo = false;
+  let librePintando = false;
+  let libreUltimo = null;
+  let libreHerramienta = 'pincel';
+  let libreColor = '#2a7a5a';
+  let libreGrosor = 8;
+  let libreUndo = [];
+
+  function asegurarLibreListo() {
+    if (libreListo) return;
+    libreListo = true;
+    limpiarLibre(false);
+    pushUndoLibre();
+  }
+
+  function limpiarLibre(guardar = true) {
+    ctxLibre.fillStyle = '#ffffff';
+    ctxLibre.fillRect(0, 0, canvasLibre.width, canvasLibre.height);
+    if (guardar) pushUndoLibre();
+  }
+
+  function pushUndoLibre() {
+    try {
+      if (libreUndo.length >= 20) libreUndo.shift();
+      libreUndo.push(ctxLibre.getImageData(0, 0, canvasLibre.width, canvasLibre.height));
+    } catch (e) {}
+  }
+  function deshacerLibre() {
+    if (libreUndo.length <= 1) return;
+    libreUndo.pop();
+    ctxLibre.putImageData(libreUndo[libreUndo.length - 1], 0, 0);
+  }
+
+  function getPosLibre(e) {
+    const rect = canvasLibre.getBoundingClientRect();
+    const scaleX = canvasLibre.width / rect.width;
+    const scaleY = canvasLibre.height / rect.height;
+    const point = e.touches ? e.touches[0] : e;
+    return { x: (point.clientX - rect.left) * scaleX, y: (point.clientY - rect.top) * scaleY };
+  }
+
+  function trazoLibre(pos, prev) {
+    ctxLibre.save();
+    ctxLibre.lineCap = 'round';
+    ctxLibre.lineJoin = 'round';
+    ctxLibre.lineWidth = libreGrosor;
+    ctxLibre.globalCompositeOperation = 'source-over';
+    ctxLibre.strokeStyle = libreHerramienta === 'goma' ? '#ffffff' : libreColor;
+    ctxLibre.beginPath();
+    if (prev) { ctxLibre.moveTo(prev.x, prev.y); ctxLibre.lineTo(pos.x, pos.y); }
+    else { ctxLibre.moveTo(pos.x, pos.y); ctxLibre.lineTo(pos.x+0.1, pos.y+0.1); }
+    ctxLibre.stroke();
+    ctxLibre.restore();
+  }
+
+  canvasLibre.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    librePintando = true;
+    libreUltimo = getPosLibre(e);
+    trazoLibre(libreUltimo, null);
+    canvasLibre.setPointerCapture && canvasLibre.setPointerCapture(e.pointerId);
+  });
+  canvasLibre.addEventListener('pointermove', (e) => {
+    if (!librePintando) return;
+    const pos = getPosLibre(e);
+    trazoLibre(pos, libreUltimo);
+    libreUltimo = pos;
+  });
+  function finLibre() { if (!librePintando) return; librePintando = false; libreUltimo = null; pushUndoLibre(); }
+  canvasLibre.addEventListener('pointerup', finLibre);
+  canvasLibre.addEventListener('pointerleave', finLibre);
+  canvasLibre.addEventListener('pointercancel', finLibre);
+  canvasLibre.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+
+  // herramientas libre
+  $$('.btn-herramienta[data-tool-libre]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      libreHerramienta = btn.dataset.toolLibre;
+      $$('.btn-herramienta[data-tool-libre]').forEach(b => { b.classList.toggle('activo', b===btn); b.setAttribute('aria-pressed', b===btn?'true':'false'); });
+    });
+  });
+  construirPaleta('#paleta-libre', '#color-picker-libre', '#color-propio-muestra-libre', (c) => { libreColor = c; });
+  $('#color-propio-muestra-libre').style.background = libreColor;
+  $('#grosor-libre').addEventListener('input', (e) => { libreGrosor = parseInt(e.target.value, 10); });
+  $('#btn-deshacer-libre').addEventListener('click', deshacerLibre);
+  $('#btn-limpiar-libre').addEventListener('click', () => limpiarLibre(true));
+  $('#btn-descargar-libre').addEventListener('click', () => downloadCanvas(canvasLibre, 'mi-dibujo-libre.png'));
+  $('#btn-imprimir-libre').addEventListener('click', () => printCanvas(canvasLibre, 'Mi dibujo libre - Colorea en la Biblio'));
+
+  // ---------- Init ----------
+  renderGaleria();
+
+  // Si la URL trae #nombre o #foto etc, abrir esa pesta?a
+  const hash = (location.hash || '').replace('#','').toLowerCase();
+  if (['galeria','colorear','nombre','foto','libre'].includes(hash)) {
+    irATab(hash);
+  }
+
+})();
