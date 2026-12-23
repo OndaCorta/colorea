@@ -51,7 +51,8 @@ Es la forma más fácil de ir sumando dibujos sin tocar el código del sitio:
 
    Categorías válidas: `animales`, `naturaleza`, `maule`, `lectura`, `fantasia`.
 3. Guarda y sube **los dos archivos** (`dibujos/...` y `catalogo.js`) a `main`. El dibujo aparece solo en la galería, se puede pintar en línea e imprimir.
-4. Si no ves el dibujo nuevo al recargar, presiona **Ctrl + F5** (o sube `index.html` aumentando el número de `?v=8` a `?v=9`, etc., para renovar la caché del navegador).
+4. **Importante:** subir el archivo a `dibujos/` no basta: debe estar registrado en `catalogo.js` para que aparezca en la galería.
+5. Si no ves el dibujo nuevo al recargar, presiona **Ctrl + F5** (o sube `index.html` aumentando el número de `?v=10` a `?v=11`, etc., para renovar la caché del navegador).
 
 Ya hay dos ejemplos listos en `dibujos/`: `estrella.svg` y `casita.svg`.
 

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=8">
+  <link rel="stylesheet" href="estilos.css?v=10">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -147,7 +147,7 @@
             <div class="lienzo-marco" id="lienzo-marco">
               <canvas id="canvas-pintura" width="900" height="900" aria-label="Lienzo para colorear" role="img"></canvas>
             </div>
-            <p class="lienzo-ayuda" id="lienzo-ayuda">Toca una parte del dibujo para rellenarla de color.</p>
+            <p class="lienzo-ayuda" id="lienzo-ayuda">Elige un color y toca una parte para rellenarla, o selecciona «Pincel» para dibujar.</p>
           </div>
         </div>
       </section>
@@ -166,8 +166,8 @@
             <input type="text" id="nombre-input" class="campo-texto" maxlength="14" placeholder="Escribe tu nombre" value="Maule" autocomplete="off" spellcheck="false">
             <p class="campo-ayuda">Hasta 14 letras. Puedes usar tildes y ñ.</p>
 
-            <label class="campo-label" for="nombre-tema">Decoración</label>
-            <div class="opciones-tema" id="nombre-tema">
+            <p class="campo-label" id="nombre-tema-label">Decoración</p>
+            <div class="opciones-tema" id="nombre-tema" role="group" aria-labelledby="nombre-tema-label">
               <button class="opcion-tema activo" data-tema="estrellas" aria-pressed="true">⭐ Estrellas</button>
               <button class="opcion-tema" data-tema="flores" aria-pressed="false">🌸 Flores</button>
               <button class="opcion-tema" data-tema="bichos" aria-pressed="false">🐞 Bichitos</button>
@@ -335,9 +335,9 @@
     </div>
   </footer>
 
-  <script src="catalogo.js?v=8"></script>
-  <script src="dibujos.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="catalogo.js?v=10"></script>
+  <script src="dibujos.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 
   <!-- Estadísticas (opcional): pega aquí el <script> que te entrega Vercel en Analytics → Enable -->
 </body>

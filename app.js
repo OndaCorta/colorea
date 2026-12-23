@@ -334,6 +334,21 @@
   }
 
   function floodFill(startX, startY, fillHex) {
+    try {
+      floodFillInterno(startX, startY, fillHex);
+    } catch (err) {
+      // Respaldo si el navegador impide leer píxeles del lienzo
+      console.error('Relleno alternativo:', err);
+      ctxPintura.save();
+      ctxPintura.fillStyle = fillHex;
+      ctxPintura.beginPath();
+      ctxPintura.arc(startX, startY, 45, 0, Math.PI * 2);
+      ctxPintura.fill();
+      ctxPintura.restore();
+    }
+  }
+
+  function floodFillInterno(startX, startY, fillHex) {
     const w = canvasPintura.width;
     const h = canvasPintura.height;
     if (startX < 0 || startY < 0 || startX >= w || startY >= h) return;
