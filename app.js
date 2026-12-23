@@ -862,9 +862,12 @@
   let librePintando = false;
   let libreUltimo = null;
   let libreHerramienta = 'pincel';
-  let libreColor = '#2a7a5a';
+  let libreColor = paletaColores[0]; // igual al color marcado en la paleta
   let libreGrosor = 8;
   let libreUndo = [];
+  let libreRehacer = [];
+  let formaInicio = null;
+  let formaBase = null;
 
   function asegurarLibreListo() {
     if (libreListo) return;
@@ -880,6 +883,7 @@
   }
 
   function pushUndoLibre() {
+    libreRehacer = [];
     try {
       if (libreUndo.length >= 20) libreUndo.shift();
       libreUndo.push(ctxLibre.getImageData(0, 0, canvasLibre.width, canvasLibre.height));
@@ -887,8 +891,58 @@
   }
   function deshacerLibre() {
     if (libreUndo.length <= 1) return;
-    libreUndo.pop();
+    libreRehacer.push(libreUndo.pop());
     ctxLibre.putImageData(libreUndo[libreUndo.length - 1], 0, 0);
+  }
+
+  function rehacerLibre() {
+    const paso = libreRehacer.pop();
+    if (!paso) return;
+    libreUndo.push(paso);
+    ctxLibre.putImageData(paso, 0, 0);
+  }
+
+  // Formas y sellos: se dibujan de nuevo mientras se arrastra
+  function dibujarForma(a, b) {
+    ctxLibre.putImageData(formaBase, 0, 0);
+    const c = ctxLibre;
+    const radio = Math.max(40, Math.hypot(b.x - a.x, b.y - a.y));
+    c.save();
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.lineWidth = libreGrosor;
+    c.strokeStyle = libreColor;
+    c.beginPath();
+    if (libreHerramienta === 'linea') {
+      c.moveTo(a.x, a.y); c.lineTo(b.x, b.y);
+    } else if (libreHerramienta === 'circulo') {
+      c.arc(a.x, a.y, radio, 0, Math.PI * 2);
+    } else if (libreHerramienta === 'cuadrado') {
+      c.rect(a.x - radio, a.y - radio, radio * 2, radio * 2);
+    } else if (libreHerramienta === 'estrella') {
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + i * Math.PI / 5;
+        const d = i % 2 ? radio * 0.45 : radio;
+        c.lineTo(a.x + Math.cos(ang) * d, a.y + Math.sin(ang) * d);
+      }
+      c.closePath();
+    } else if (libreHerramienta === 'corazon') {
+      const { x, y } = a, t = radio;
+      c.moveTo(x, y + t);
+      c.bezierCurveTo(x - t * 1.6, y, x - t * 0.8, y - t * 1.2, x, y - t * 0.4);
+      c.bezierCurveTo(x + t * 0.8, y - t * 1.2, x + t * 1.6, y, x, y + t);
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const ang = i * Math.PI / 3;
+        const px = a.x + Math.cos(ang) * radio * 0.65, py = a.y + Math.sin(ang) * radio * 0.65;
+        c.moveTo(px + radio * 0.35, py);
+        c.arc(px, py, radio * 0.35, 0, Math.PI * 2);
+      }
+      c.moveTo(a.x + radio * 0.3, a.y);
+      c.arc(a.x, a.y, radio * 0.3, 0, Math.PI * 2);
+    }
+    c.stroke();
+    c.restore();
   }
 
   function getPosLibre(e) {
@@ -917,16 +971,23 @@
     if (e.button !== undefined && e.button !== 0) return;
     librePintando = true;
     libreUltimo = getPosLibre(e);
-    trazoLibre(libreUltimo, null);
+    if (libreHerramienta === 'pincel' || libreHerramienta === 'goma') {
+      trazoLibre(libreUltimo, null);
+    } else {
+      formaInicio = libreUltimo;
+      formaBase = ctxLibre.getImageData(0, 0, canvasLibre.width, canvasLibre.height);
+      dibujarForma(formaInicio, libreUltimo);
+    }
     try { canvasLibre.setPointerCapture && canvasLibre.setPointerCapture(e.pointerId); } catch (err) {}
   });
   canvasLibre.addEventListener('pointermove', (e) => {
     if (!librePintando) return;
     const pos = getPosLibre(e);
-    trazoLibre(pos, libreUltimo);
+    if (formaInicio) dibujarForma(formaInicio, pos);
+    else trazoLibre(pos, libreUltimo);
     libreUltimo = pos;
   });
-  function finLibre() { if (!librePintando) return; librePintando = false; libreUltimo = null; pushUndoLibre(); }
+  function finLibre() { if (!librePintando) return; librePintando = false; formaInicio = null; libreUltimo = null; pushUndoLibre(); }
   canvasLibre.addEventListener('pointerup', finLibre);
   canvasLibre.addEventListener('pointerleave', finLibre);
   canvasLibre.addEventListener('pointercancel', finLibre);
@@ -946,6 +1007,7 @@
   $('#color-propio-muestra-libre').style.background = libreColor;
   $('#grosor-libre').addEventListener('input', (e) => { libreGrosor = parseInt(e.target.value, 10); });
   $('#btn-deshacer-libre').addEventListener('click', deshacerLibre);
+  $('#btn-rehacer-libre').addEventListener('click', rehacerLibre);
   $('#btn-limpiar-libre').addEventListener('click', () => limpiarLibre(true));
   $('#btn-descargar-libre').addEventListener('click', () => downloadCanvas(canvasLibre, 'mi-dibujo-libre.png'));
   $('#btn-imprimir-libre').addEventListener('click', () => printCanvas(canvasLibre, 'Mi dibujo libre - Colorea en la Biblio'));

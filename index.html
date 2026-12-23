@@ -278,6 +278,12 @@
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 16 3.5 12.5a2 2 0 0 1 0-2.8L10 3.2a2 2 0 0 1 2.8 0L19.3 9.7a2 2 0 0 1 0 2.8L13 18.8"/><path d="M7 16h10"/></svg>
                   <span>Goma</span>
                 </button>
+                <button class="btn-herramienta" data-tool-libre="linea" aria-pressed="false"><span aria-hidden="true">╱</span><span>Línea</span></button>
+                <button class="btn-herramienta" data-tool-libre="circulo" aria-pressed="false"><span aria-hidden="true">◯</span><span>Círculo</span></button>
+                <button class="btn-herramienta" data-tool-libre="cuadrado" aria-pressed="false"><span aria-hidden="true">▢</span><span>Cuadrado</span></button>
+                <button class="btn-herramienta" data-tool-libre="estrella" aria-pressed="false"><span aria-hidden="true">⭐</span><span>Estrella</span></button>
+                <button class="btn-herramienta" data-tool-libre="corazon" aria-pressed="false"><span aria-hidden="true">❤️</span><span>Corazón</span></button>
+                <button class="btn-herramienta" data-tool-libre="flor" aria-pressed="false"><span aria-hidden="true">🌸</span><span>Flor</span></button>
               </div>
             </div>
             <div class="herramienta-grupo">
@@ -299,6 +305,7 @@
               <p class="herramienta-label">Acciones</p>
               <div class="acciones-pintura">
                 <button class="btn-accion" id="btn-deshacer-libre">↶ Deshacer</button>
+                <button class="btn-accion" id="btn-rehacer-libre">↷ Rehacer</button>
                 <button class="btn-accion" id="btn-limpiar-libre">Limpiar hoja</button>
                 <button class="btn-accion btn-accion-primario" id="btn-descargar-libre">⬇ Guardar</button>
                 <button class="btn-accion" id="btn-imprimir-libre">🖨 Imprimir</button>
@@ -309,7 +316,7 @@
             <div class="lienzo-marco">
               <canvas id="canvas-libre" width="900" height="900" aria-label="Lienzo de dibujo libre" role="img"></canvas>
             </div>
-            <p class="lienzo-ayuda">Dibuja con el dedo o el mouse. ¡Lo que imagines!</p>
+            <p class="lienzo-ayuda">Dibuja con el dedo o el mouse. Con formas y sellos, arrastra para elegir el tamaño.</p>
           </div>
         </div>
       </section>
@@ -337,7 +344,7 @@
 
   <script src="catalogo.js?v=11"></script>
   <script src="dibujos.js?v=13"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=14"></script>
 
   <!-- Estadísticas de Vercel Web Analytics: no borrar -->
   <script type="module" src="analytics.js"></script>
