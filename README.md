@@ -12,7 +12,7 @@ Dibujos para colorear **gratis** para niñas, niños y familias, creados para la
 
 | Sección | Qué hace |
 | --- | --- |
-| **Galería** | 12 dibujos listos para pintar o imprimir (animales, naturaleza, Mi Maule, lectura, fantasía). |
+| **Galería** | 14 dibujos listos para pintar o imprimir (animales, naturaleza, Mi Maule, lectura, fantasía), más los que agregues al banco. |
 | **Colorear** | Rellenar con balde, pincel, goma, paleta de 22 colores + color personalizado, grosor, deshacer, limpiar, guardar PNG e imprimir. |
 | **Mi nombre** | Escribe un nombre, elige decoración (estrellas, flores, bichitos, espacio, mar) y genera una lámina para colorear, guardar o imprimir. |
 | **Mi foto** | Convierte una foto en dibujo de líneas con detector de bordes. **Procesamiento local**, sin subir archivos. Ajusta detalle y grosor. |
@@ -25,35 +25,43 @@ Dibujos para colorear **gratis** para niñas, niños y familias, creados para la
 | Archivo | Para qué sirve |
 | --- | --- |
 | `index.html` | La página, los textos y los controles. |
-| `dibujos.js` | **Lo único que hay que editar para agregar dibujos a la galería.** |
+| `catalogo.js` | **Lista de dibujos del banco:** aquí se registran los archivos que subas a `dibujos/`. |
+| `dibujos/` | **Carpeta para tus dibujos** (`.svg`, `.png`, `.jpg`, `.webp`). |
+| `dibujos.js` | Los 12 dibujos originales (SVG integrados). |
 | `estilos.css` | Colores, tipografía, diseño responsivo y estilos de impresión. |
-| `app.js` | Pintura (relleno, pincel, goma), generador de nombres, conversión de fotos y dibujo libre. |
+| `app.js` | Pintura (relleno, pincel, goma), generador de nombres, conversión de fotos, dibujo libre y carga del banco. |
 | `favicon.svg` | Ícono del sitio. |
 
 No hay que compilar ni instalar nada. GitHub Pages publica los archivos tal como están.
 
 ---
 
-## Agregar un dibujo a la galería
+## Banco de dibujos: subir tus propios dibujos
 
-1. Abre `dibujos.js` y copia un bloque:
+Es la forma más fácil de ir sumando dibujos sin tocar el código del sitio:
+
+1. Sube tu archivo a la carpeta **`dibujos/`** del repositorio. Sirven `.svg`, `.png`, `.jpg` y `.webp`.
+   - Si es un **SVG para colorear**, conviene que tenga `viewBox="0 0 800 800"`, relleno blanco (`fill="white"`) y trazo oscuro (`stroke="#2f2f2f"`) en figuras cerradas; así funciona el balde de color.
+   - Si es una **foto o imagen PNG/JPG**, sube preferiblemente una imagen de líneas negras sobre fondo blanco (por ejemplo una generada con la sección «Mi foto»).
+2. Abre **`catalogo.js`** y agrega una línea con el nombre exacto del archivo:
 
 ```js
-{
-  id: 'mariposa',
-  nombre: 'Mariposa',
-  categoria: 'animales',        // animales | naturaleza | maule | lectura | fantasia
-  emoji: '🦋',
-  svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
-    <rect width="800" height="800" fill="white"/>
-    <!-- dibujo con relleno blanco y trazo oscuro #2f2f2f -->
-  </svg>`
-}
+{ archivo: 'dibujos/MI-ARCHIVO.svg', nombre: 'Nombre del dibujo', categoria: 'animales', emoji: '🐾' },
 ```
 
-2. Cambia `id` (sin espacios ni tildes), `nombre`, `categoria`, `emoji` y el SVG.
-3. **Consejo para que el balde funcione bien:** las figuras deben tener `fill="white"` y `stroke="#2f2f2f"` y estar cerradas. Las líneas sueltas (`fill="none"`) se ven pero no se rellenan.
-4. Guarda y sube a `main`. GitHub Pages actualiza el sitio en unos minutos.
+   Categorías válidas: `animales`, `naturaleza`, `maule`, `lectura`, `fantasia`.
+3. Guarda y sube **los dos archivos** (`dibujos/...` y `catalogo.js`) a `main`. El dibujo aparece solo en la galería, se puede pintar en línea e imprimir.
+4. Si no ves el dibujo nuevo al recargar, presiona **Ctrl + F5** (o sube `index.html` cambiando `?v=6` por `?v=7` para renovar la caché del navegador).
+
+Ya hay dos ejemplos listos en `dibujos/`: `estrella.svg` y `casita.svg`.
+
+---
+
+## Agregar un dibujo directamente en el código (opcional)
+
+Los 12 dibujos originales están como SVG dentro de `dibujos.js`. Para modificarlos, copia uno de los bloques, cambia `id` (sin espacios ni tildes), `nombre`, `categoria`, `emoji` y el SVG, y guarda.
+
+**Consejo para que el balde funcione bien:** las figuras deben tener `fill="white"` y `stroke="#2f2f2f"` y estar cerradas. Las líneas sueltas (`fill="none"`) se ven pero no se rellenan.
 
 ---
 
@@ -73,10 +81,10 @@ Si algún dato cambia, edítalo en `index.html`.
 ## Verlo en tu computador
 
 ```bash
-python -m http.server 8000
+py -m http.server 8000
 ```
 
-Luego visita <http://localhost:8000>. También puedes abrir `index.html` directamente con doble clic.
+Luego visita <http://localhost:8000>. Para que el banco de dibujos cargue los archivos de la carpeta `dibujos/`, usa este servidor local (abrir `index.html` con doble clic puede bloquear la carga de archivos por seguridad del navegador).
 
 ---
 
@@ -86,6 +94,20 @@ Luego visita <http://localhost:8000>. También puedes abrir `index.html` directa
 2. En GitHub: **Settings → Pages → Deploy from a branch → main / (root)**.
 3. Espera unos minutos. En este proyecto la URL es `https://ondacorta.github.io/colorea/`.
 4. Si usas un dominio propio, agrégalo en **Settings → Pages → Custom domain** y actualiza el `Sitio publicado` de arriba.
+
+---
+
+## ¿Y Vercel?
+
+GitHub Pages ya publica este sitio **gratis** en `https://ondacorta.github.io/colorea/`, sin configurar nada más. Si de todas formas quieres publicarlo también en Vercel con un dominio propio:
+
+1. En <https://vercel.com>, inicia sesión con GitHub → **Add New → Project → Import** el repositorio `ondacorta/colorea`.
+2. **Framework Preset:** `Other` (u `Other (Static)`), **Build Command:** vacío, **Output Directory:** `./` → **Deploy**.
+3. Para ponerle dominio propio: **Project → Settings → Domains → Add**.
+   - Si es un subdominio (ej. `colorea.tudominio.cl`): en tu registrador crea un registro **CNAME** apuntando a `cname.vercel-dns.com`.
+   - Si es el dominio raíz (ej. `tudominio.cl`): crea un registro **A** apuntando a `76.76.21.21`.
+   - Vercel activa el certificado HTTPS automáticamente.
+4. **Importante:** no pongas el mismo dominio personalizado en GitHub Pages y en Vercel a la vez; elige solo uno.
 
 ---
 

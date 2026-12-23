@@ -133,7 +133,7 @@
       <article class="tarjeta-dibujo" data-id="${d.id}">
         <div class="tarjeta-preview" data-accion="pintar" data-id="${d.id}" role="button" tabindex="0" aria-label="Pintar ${d.nombre}">
           <span class="tarjeta-badge">${d.emoji} ${etiquetaCategoria(d.categoria)}</span>
-          ${d.svg}
+          ${d.svg || (d.dataUrl ? `<img src="${d.dataUrl}" alt="${d.nombre}">` : '')}
         </div>
         <div class="tarjeta-cuerpo">
           <h3 class="tarjeta-nombre">${d.nombre}</h3>
@@ -177,19 +177,25 @@
   });
 
   async function imprimirDibujo(dibujo) {
-    const dataUrl = await svgToPngDataUrl(dibujo.svg, 1600);
+    const dataUrl = dibujo.svg
+      ? await svgToPngDataUrl(dibujo.svg, 1600)
+      : await imageToPngDataUrl(dibujo.dataUrl, 1600);
     printImage(dataUrl, dibujo.nombre + ' - Colorea en la Biblio');
   }
 
-  async function svgToPngDataUrl(svg, size) {
-    const img = await loadImage(svgToDataUrl(svg));
+  async function imageToPngDataUrl(src, size) {
+    const img = await loadImage(src);
     const c = document.createElement('canvas');
     c.width = size; c.height = size;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
-    ctx.drawImage(img, 0, 0, size, size);
+    dibujarImagenCentrada(ctx, img, size, size);
     return c.toDataURL('image/png');
+  }
+
+  async function svgToPngDataUrl(svg, size) {
+    return imageToPngDataUrl(svgToDataUrl(svg), size);
   }
 
   // ---------- Motor de colorear (dos capas) ----------
@@ -235,6 +241,10 @@
   }
 
   async function cargarDibujoEnLienzo(dibujo) {
+    if (dibujo.dataUrl && !dibujo.svg) {
+      await cargarDibujoDesdeDataUrl(dibujo);
+      return;
+    }
     dibujoActual = dibujo;
     $('#colorear-nombre-dibujo').textContent = 'Estás pintando: ' + dibujo.nombre + '. Toca una parte para rellenarla de color.';
     await renderLineArt(dibujo.svg);
@@ -863,8 +873,63 @@
   $('#btn-descargar-libre').addEventListener('click', () => downloadCanvas(canvasLibre, 'mi-dibujo-libre.png'));
   $('#btn-imprimir-libre').addEventListener('click', () => printCanvas(canvasLibre, 'Mi dibujo libre - Colorea en la Biblio'));
 
+  // ---------- Banco de dibujos (archivos subidos a la carpeta dibujos/) ----------
+  function archivoAId(archivo, i) {
+    const base = archivo.split('/').pop().replace(/\.[^.]+$/, '');
+    const slug = base.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return 'banco-' + (slug || 'dibujo') + '-' + i;
+  }
+
+  async function cargarBanco() {
+    const catalogo = (typeof CATALOGO_DIBUJOS !== 'undefined' && Array.isArray(CATALOGO_DIBUJOS))
+      ? CATALOGO_DIBUJOS : [];
+    await Promise.all(catalogo.map(async (item, i) => {
+      if (!item || !item.archivo) return;
+      const esSvg = /\.svg(\?.*)?$/i.test(item.archivo);
+      let svg = null;
+      let dataUrl = null;
+      try {
+        if (esSvg) {
+          try {
+            const resp = await fetch(item.archivo);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            svg = await resp.text();
+            dataUrl = svgToDataUrl(svg);
+          } catch (e) {
+            const img = await loadImage(item.archivo);
+            const c = document.createElement('canvas');
+            c.width = 800; c.height = 800;
+            dibujarImagenCentrada(c.getContext('2d'), img, 800, 800);
+            dataUrl = c.toDataURL('image/png');
+          }
+        } else {
+          const img = await loadImage(item.archivo);
+          const c = document.createElement('canvas');
+          c.width = 800; c.height = 800;
+          dibujarImagenCentrada(c.getContext('2d'), img, 800, 800);
+          dataUrl = c.toDataURL('image/png');
+        }
+        const id = item.id || archivoAId(item.archivo, i);
+        if (DIBUJOS.some(d => d.id === id)) return;
+        DIBUJOS.push({
+          id: id,
+          nombre: item.nombre || item.archivo.split('/').pop().replace(/\.[^.]+$/, ''),
+          categoria: item.categoria || 'todos',
+          emoji: item.emoji || '🖍️',
+          svg: svg,
+          dataUrl: dataUrl
+        });
+      } catch (err) {
+        console.warn('No se pudo cargar el dibujo del banco:', item.archivo, err);
+      }
+    }));
+    renderGaleria();
+  }
+
   // ---------- Init ----------
   renderGaleria();
+  cargarBanco();
   const hash = (location.hash || '').replace('#', '').toLowerCase();
   if (['galeria', 'colorear', 'nombre', 'foto', 'libre'].includes(hash)) {
     irATab(hash);

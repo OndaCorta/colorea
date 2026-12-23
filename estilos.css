@@ -160,7 +160,7 @@ button:focus-visible, input:focus-visible, label:focus-visible, [tabindex]:focus
   display: flex; align-items: center; justify-content: center;
   border-bottom: 2px solid #F3E8DA; cursor: pointer; position: relative;
 }
-.tarjeta-preview svg { width: 100%; height: 100%; display: block; }
+.tarjeta-preview svg, .tarjeta-preview img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .tarjeta-badge {
   position: absolute; top: 12px; left: 12px; padding: 5px 10px;
   background: rgba(255,255,255,.94); border: 1px solid #ECDDCB; border-radius: 999px;
