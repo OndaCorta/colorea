@@ -64,8 +64,8 @@
     a.click();
   }
 
-  function printImage(dataUrl, titulo) {
-    const w = window.open('', '_blank');
+  function printImage(dataUrl, titulo, ventana) {
+    const w = ventana || window.open('', '_blank');
     if (!w) { alert('Permite las ventanas emergentes para imprimir.'); return; }
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${titulo}</title>
       <style>html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;background:#fff}
@@ -182,10 +182,11 @@
   });
 
   async function imprimirDibujo(dibujo) {
+    const ventana = window.open('', '_blank');
     const dataUrl = dibujo.svg
       ? await svgToPngDataUrl(dibujo.svg, 1600)
       : await imageToPngDataUrl(dibujo.dataUrl, 1600);
-    printImage(dataUrl, dibujo.nombre + ' - Colorea en la Biblio');
+    printImage(dataUrl, dibujo.nombre + ' - Colorea en la Biblio', ventana);
   }
 
   async function imageToPngDataUrl(src, size) {
@@ -217,6 +218,7 @@
   canvasLineas.style.width = '100%';
   canvasLineas.style.height = '100%';
   canvasLineas.style.pointerEvents = 'none';
+  canvasLineas.style.background = 'transparent'; // el CSS del marco pone fondo blanco y tapaba el color
   canvasLineas.style.borderRadius = '8px';
   canvasLineas.setAttribute('aria-hidden', 'true');
   const ctxLineas = canvasLineas.getContext('2d');
@@ -335,7 +337,7 @@
 
   function floodFill(startX, startY, fillHex) {
     try {
-      floodFillInterno(startX, startY, fillHex);
+      return floodFillInterno(startX, startY, fillHex);
     } catch (err) {
       // Respaldo si el navegador impide leer píxeles del lienzo
       console.error('Relleno alternativo:', err);
@@ -345,6 +347,7 @@
       ctxPintura.arc(startX, startY, 45, 0, Math.PI * 2);
       ctxPintura.fill();
       ctxPintura.restore();
+      return true;
     }
   }
 
@@ -431,6 +434,7 @@
     }
 
     ctxPintura.putImageData(img, 0, 0);
+    return true;
   }
 
   // ---------- Interacción colorear ----------
@@ -459,8 +463,7 @@
     if (e.button !== undefined && e.button !== 0) return;
     const pos = getCanvasPos(e, canvasPintura);
     if (herramientaActual === 'cubo') {
-      floodFill(pos.x, pos.y, colorActual);
-      pushUndo();
+      if (floodFill(pos.x, pos.y, colorActual)) pushUndo();
       return;
     }
     pintando = true;
@@ -653,17 +656,47 @@
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
   }
 
+  // La tipografía web debe ir dentro del SVG para que no cambie al imprimir o guardar
+  let fuenteCss = null;
+  async function cargarFuente() {
+    if (fuenteCss !== null) return fuenteCss;
+    try {
+      let css = await (await fetch('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&display=swap')).text();
+      const urls = [...new Set(Array.from(css.matchAll(/url\((https:[^)]+)\)/g), m => m[1]))];
+      for (const url of urls) {
+        const blob = await (await fetch(url)).blob();
+        const data = await new Promise((ok, mal) => {
+          const fr = new FileReader();
+          fr.onload = () => ok(fr.result);
+          fr.onerror = mal;
+          fr.readAsDataURL(blob);
+        });
+        css = css.split(url).join(data);
+      }
+      fuenteCss = css;
+    } catch (e) {
+      return ''; // sin conexión: se usa Georgia y se reintenta la próxima vez
+    }
+    return fuenteCss;
+  }
+
+  async function nombreSvgConFuente() {
+    const css = await cargarFuente();
+    return nombreSvgString().replace(/<svg\b[^>]*>/, m => m + '<style>' + css + '</style>');
+  }
+
   $('#btn-nombre-descargar').addEventListener('click', async () => {
-    const dataUrl = await svgToPngDataUrl(nombreSvgString(), 1600);
+    const dataUrl = await svgToPngDataUrl(await nombreSvgConFuente(), 1600);
     downloadDataUrl(dataUrl, 'mi-nombre-para-colorear.png');
   });
   $('#btn-nombre-imprimir').addEventListener('click', async () => {
-    const dataUrl = await svgToPngDataUrl(nombreSvgString(), 1600);
-    printImage(dataUrl, 'Mi nombre para colorear - Colorea en la Biblio');
+    const ventana = window.open('', '_blank');
+    const dataUrl = await svgToPngDataUrl(await nombreSvgConFuente(), 1600);
+    printImage(dataUrl, 'Mi nombre para colorear - Colorea en la Biblio', ventana);
   });
   $('#btn-nombre-colorear').addEventListener('click', async () => {
     const nombre = (nombreInput.value || 'Mi nombre').trim().slice(0, 14) || 'Mi nombre';
-    const svg = nombreSvgString();
+    const svg = await nombreSvgConFuente();
     const fakeDibujo = {
       id: 'nombre-' + nombre.toLowerCase().replace(/[^a-z0-9áéíóúñü]/gi, ''),
       nombre: 'Nombre: ' + nombre,
@@ -718,7 +751,7 @@
     fotoCanvas.width = w; fotoCanvas.height = h;
 
     const iw = fotoImagen.naturalWidth, ih = fotoImagen.naturalHeight;
-    const scale = Math.max(w / iw, h / ih);
+    const scale = Math.min(w / iw, h / ih); // foto completa, sin recortar
     const sw = iw * scale, sh = ih * scale;
     const dx = (w - sw) / 2, dy = (h - sh) / 2;
     fotoCtx.fillStyle = '#fff';
@@ -939,6 +972,7 @@
             const resp = await fetch(item.archivo);
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             svg = await resp.text();
+            if (!svg.includes('<svg')) { console.warn('Archivo vacío o no válido:', item.archivo); return; }
             dataUrl = svgToDataUrl(svg);
           } catch (e) {
             const img = await loadImage(item.archivo);

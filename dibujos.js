@@ -363,7 +363,7 @@ const DIBUJOS = [
   <g fill="white" stroke="#2f2f2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M520 520 Q600 560 640 520 Q680 480 660 430 Q640 400 600 420" />
     <ellipse cx="430" cy="500" rx="210" ry="150"/>
-    <path d="M280 420 Q240 340 260 260 Q280 200 340 180 Q400 170 440 200 Q470 230 460 290" />
+    <path d="M280 420 Q240 340 260 260 Q280 200 340 180 Q400 170 440 200 Q470 230 460 290 Q465 340 500 362" />
     <path d="M340 180 L370 70 L410 180" />
     <path d="M355 160 L372 95 L395 165" fill="none" stroke-width="2"/>
     <path d="M362 135 L378 90 L398 145" fill="none" stroke-width="2"/>

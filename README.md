@@ -4,7 +4,7 @@ Dibujos para colorear **gratis** para niñas, niños y familias, creados para la
 
 **Sin registro, sin publicidad, sin créditos ni marcas de agua.** Todo funciona dentro del navegador: las fotos no se suben a ningún servidor.
 
-**Sitio publicado:** https://ondacorta.github.io/colorea/
+**Sitio publicado:** https://dibuja.vercel.app
 
 ---
 
@@ -52,7 +52,7 @@ Es la forma más fácil de ir sumando dibujos sin tocar el código del sitio:
    Categorías válidas: `animales`, `naturaleza`, `maule`, `lectura`, `fantasia`.
 3. Guarda y sube **los dos archivos** (`dibujos/...` y `catalogo.js`) a `main`. El dibujo aparece solo en la galería, se puede pintar en línea e imprimir.
 4. **Importante:** subir el archivo a `dibujos/` no basta: debe estar registrado en `catalogo.js` para que aparezca en la galería.
-5. Si no ves el dibujo nuevo al recargar, presiona **Ctrl + F5** (o sube `index.html` aumentando el número de `?v=10` a `?v=11`, etc., para renovar la caché del navegador).
+5. Si no ves el dibujo nuevo al recargar, presiona **Ctrl + F5** (o sube `index.html` aumentando el número de `?v=11` a `?v=12`, etc., para renovar la caché del navegador).
 
 Ya hay dos ejemplos listos en `dibujos/`: `estrella.svg` y `casita.svg`.
 
@@ -110,14 +110,9 @@ GitHub Pages ya publica este sitio **gratis** en `https://ondacorta.github.io/co
    - Vercel activa el certificado HTTPS automáticamente.
 4. **Importante:** no pongas el mismo dominio personalizado en GitHub Pages y en Vercel a la vez; elige solo uno.
 
-### Activar estadísticas de visitas (Vercel Web Analytics)
+### Estadísticas de visitas (Vercel Web Analytics)
 
-1. En el panel de Vercel, abre tu proyecto → **Analytics** → **Enable**.
-2. Vercel te mostrará un `<script>` con una ruta única (`/_vercel/insights/.../script.js`). Pégalo en `index.html` justo antes de `</body>`, donde dice el comentario «Estadísticas (opcional)».
-3. Sube `index.html` a `main` (o haz **Redeploy** en Vercel). **Importante:** activar Analytics y recién después volver a desplegar; si se hace al revés, el script da 404.
-4. En unos minutos (puede demorar hasta 1 hora) verás visitantes, vistas de página, país y dispositivo en **Analytics**. En el plan gratuito (Hobby) incluye hasta 50.000 eventos al mes y **no usa cookies**.
-
-Los eventos personalizados (por ejemplo, cuántas veces se pinta cada dibujo) requieren plan Pro; si te interesa, se pueden agregar después.
+Ya están instaladas: `index.html` carga `analytics.js`. No borres esa línea. En Vercel, **Analytics** debe estar activado. El plan Hobby incluye hasta 50.000 eventos al mes.
 
 ---
 
