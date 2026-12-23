@@ -30,6 +30,8 @@ Dibujos para colorear **gratis** para niñas, niños y familias, creados para la
 | `dibujos.js` | Los 12 dibujos originales (SVG integrados). |
 | `estilos.css` | Colores, tipografía, diseño responsivo y estilos de impresión. |
 | `app.js` | Pintura (relleno, pincel, goma), generador de nombres, conversión de fotos, dibujo libre y carga del banco. |
+| `analytics.js` | Configuración de Vercel Web Analytics. |
+| `package.json` | Dependencias del proyecto (incluye `@vercel/analytics`). |
 | `favicon.svg` | Ícono del sitio. |
 
 No hay que compilar ni instalar nada. GitHub Pages publica los archivos tal como están.
@@ -108,6 +110,15 @@ GitHub Pages ya publica este sitio **gratis** en `https://ondacorta.github.io/co
    - Si es el dominio raíz (ej. `tudominio.cl`): crea un registro **A** apuntando a `76.76.21.21`.
    - Vercel activa el certificado HTTPS automáticamente.
 4. **Importante:** no pongas el mismo dominio personalizado en GitHub Pages y en Vercel a la vez; elige solo uno.
+
+### Vercel Web Analytics
+
+El proyecto incluye **Vercel Web Analytics** configurado (paquete `@vercel/analytics` v1.4.1). Para que funcione:
+
+1. **Si publicas en Vercel:** ve a tu proyecto → **Analytics** → **Enable Web Analytics**. Los datos aparecerán automáticamente después del despliegue.
+2. **Si publicas en GitHub Pages:** el script de analytics está incluido pero solo registrará visitas si el dominio está configurado en tu cuenta de Vercel. Para mejor rendimiento, puedes comentar o eliminar `<script type="module" src="analytics.js"></script>` del `index.html` si no usas Vercel.
+
+El archivo `analytics.js` carga el script desde el CDN de jsDelivr, así que funciona sin necesidad de instalar dependencias en producción.
 
 ---
 
