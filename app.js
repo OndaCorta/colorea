@@ -424,7 +424,7 @@
     pintando = true;
     ultimoPos = pos;
     pintarEn(pos, null);
-    canvasPintura.setPointerCapture && canvasPintura.setPointerCapture(e.pointerId);
+    try { canvasPintura.setPointerCapture && canvasPintura.setPointerCapture(e.pointerId); } catch (err) {}
   }
 
   function pointerMove(e) {
@@ -447,6 +447,7 @@
   canvasPintura.addEventListener('pointerleave', pointerUp);
   canvasPintura.addEventListener('pointercancel', pointerUp);
   canvasPintura.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  canvasPintura.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
   $$('.btn-herramienta[data-tool]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -842,7 +843,7 @@
     librePintando = true;
     libreUltimo = getPosLibre(e);
     trazoLibre(libreUltimo, null);
-    canvasLibre.setPointerCapture && canvasLibre.setPointerCapture(e.pointerId);
+    try { canvasLibre.setPointerCapture && canvasLibre.setPointerCapture(e.pointerId); } catch (err) {}
   });
   canvasLibre.addEventListener('pointermove', (e) => {
     if (!librePintando) return;
@@ -855,6 +856,7 @@
   canvasLibre.addEventListener('pointerleave', finLibre);
   canvasLibre.addEventListener('pointercancel', finLibre);
   canvasLibre.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  canvasLibre.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
   $$('.btn-herramienta[data-tool-libre]').forEach(btn => {
     btn.addEventListener('click', () => {
