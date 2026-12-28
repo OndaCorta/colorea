@@ -11,8 +11,19 @@
    =========================================== */
 
 const CATALOGO_DIBUJOS = [
-  { archivo: 'dibujos/estrella.svg', nombre: 'Estrella sonriente', categoria: 'fantasia', emoji: '⭐' },
-  { archivo: 'dibujos/casita.svg',   nombre: 'Mi casita',         categoria: 'maule',    emoji: '🏠' }
+  { archivo: 'dibujos/lectoraOso.svg', nombre: 'Lectora y oso', categoria: 'lectura', emoji: '🐻' },
+  { archivo: 'dibujos/lectorOSO.svg', nombre: 'Lector y oso', categoria: 'lectura', emoji: '🐻' },
+  { archivo: 'dibujos/lector100pie.svg', nombre: 'Lector y ciempiés', categoria: 'lectura', emoji: '🐛' },
+  { archivo: 'dibujos/lectorCaracol.svg', nombre: 'Lector y caracol', categoria: 'lectura', emoji: '🐌' },
+  { archivo: 'dibujos/lectoraLombriz.svg', nombre: 'Lectora y lombriz', categoria: 'lectura', emoji: '🪱' },
+  { archivo: 'dibujos/lectoraZZ.svg', nombre: 'Niña lectora', categoria: 'lectura', emoji: '📖' },
+  { archivo: 'dibujos/ratonleo.svg', nombre: 'Ratón lector', categoria: 'lectura', emoji: '🐭' },
+  { archivo: 'dibujos/4gatos.svg', nombre: 'Cuatro gatos', categoria: 'animales', emoji: '🐱' },
+  { archivo: 'dibujos/ballena.svg', nombre: 'Ballena', categoria: 'animales', emoji: '🐳' },
+  { archivo: 'dibujos/pavoreal.svg', nombre: 'Pavo real', categoria: 'animales', emoji: '🦚' },
+  { archivo: 'dibujos/tortuga.svg', nombre: 'Tortuga', categoria: 'animales', emoji: '🐢' },
+  { archivo: 'dibujos/sirena.svg', nombre: 'Sirena', categoria: 'fantasia', emoji: '🧜' },
+  { archivo: 'dibujos/unicornio.svg', nombre: 'Unicornio', categoria: 'fantasia', emoji: '🦄' },
 
   // Copia esta línea para cada dibujo nuevo que subas:
   // { archivo: 'dibujos/MI-ARCHIVO.svg', nombre: 'Nombre del dibujo', categoria: 'animales', emoji: '🐾' },

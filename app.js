@@ -138,7 +138,7 @@
       <article class="tarjeta-dibujo" data-id="${d.id}">
         <div class="tarjeta-preview" data-accion="pintar" data-id="${d.id}" role="button" tabindex="0" aria-label="Pintar ${d.nombre}">
           <span class="tarjeta-badge">${d.emoji} ${etiquetaCategoria(d.categoria)}</span>
-          ${d.svg || (d.dataUrl ? `<img src="${d.dataUrl}" alt="${d.nombre}">` : '')}
+          ${d.dataUrl ? `<img src="${d.dataUrl}" alt="${d.nombre}">` : d.svg}
         </div>
         <div class="tarjeta-cuerpo">
           <h3 class="tarjeta-nombre">${d.nombre}</h3>
@@ -243,7 +243,7 @@
   const UNDO_MAX = 20;
 
   function asegurarColoringListo() {
-    if (dibujoActual) return;
+    if (dibujoActual || !DIBUJOS.length) return;
     cargarDibujoEnLienzo(DIBUJOS[0]);
   }
 
@@ -1064,6 +1064,9 @@
         console.warn('No se pudo cargar el dibujo del banco:', item.archivo, err);
       }
     }));
+    // mismo orden que en catalogo.js
+    const orden = catalogo.map((item, i) => item.id || archivoAId(item.archivo, i));
+    DIBUJOS.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
     renderGaleria();
   }
 
