@@ -64,13 +64,46 @@
     a.click();
   }
 
-  function printImage(dataUrl, titulo, ventana) {
+  // Quita los márgenes blancos para que el dibujo aproveche toda la hoja
+  function recortarBlanco(img) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) {
+      for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4;
+        if (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return c;
+    const r = document.createElement('canvas');
+    r.width = x1 - x0 + 1; r.height = y1 - y0 + 1;
+    r.getContext('2d').drawImage(c, x0, y0, r.width, r.height, 0, 0, r.width, r.height);
+    return r;
+  }
+
+  // Imprime en tamaño carta, vertical u horizontal según la forma del dibujo
+  async function printImage(dataUrl, titulo, ventana) {
     const w = ventana || window.open('', '_blank');
     if (!w) { alert('Permite las ventanas emergentes para imprimir.'); return; }
+    const recorte = recortarBlanco(await loadImage(dataUrl));
+    const horizontal = recorte.width > recorte.height;
+    const ancho = horizontal ? 259 : 195;
+    const alto = horizontal ? 195 : 258;
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${titulo}</title>
-      <style>html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;background:#fff}
-      img{max-width:100%;max-height:100vh;object-fit:contain} @page{margin:10mm}</style></head>
-      <body><img src="${dataUrl}" alt="${titulo}" onload="window.print();setTimeout(()=>window.close(),300)"></body></html>`);
+      <style>@page{size:letter ${horizontal ? 'landscape' : 'portrait'};margin:10mm}
+      html,body{margin:0;padding:0;background:#fff}
+      img{display:block;margin:0 auto;width:${ancho}mm;height:${alto}mm;object-fit:contain}</style></head>
+      <body><img src="${recorte.toDataURL('image/png')}" alt="${titulo}" onload="window.print();setTimeout(()=>window.close(),300)"></body></html>`);
     w.document.close();
   }
 
